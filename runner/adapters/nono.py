@@ -13,6 +13,9 @@ neutral policy describes and was not measured here.
 
 From 0.81.0 the run also gets nono's opt-in namespaces (`--isolate`, NEP-0004):
 net, ipc and uts, or ipc and uts when the policy grants local ports.
+
+Hardened profile: nothing more to turn on; the minimal profile and --isolate above are
+already nono's strictest on Linux.
 """
 import json, os, subprocess, uuid, platform
 from common import basis, file_sha256, needs_placeholders, wants_env_scrub
@@ -64,6 +67,10 @@ def identity():
 
 def check(c):
     p, unsupported, notes = c["policy"], [], []
+    for g in p.get("glob_denies", []):
+        unsupported.append(f"glob_denies {g}: no write-deny pattern on Linux")
+    if p.get("allow_unix_socket_paths"):
+        unsupported.append("allow_unix_socket_paths: no per-path unix-socket rule")
     if c.get("masked_env"):
         unsupported.append("masked_env: not mapped; nono's credential proxy (--credential/--allow-endpoint) is a reverse proxy the tool is pointed at, not a sentinel swapped on egress to the real host")
     if c.get("broker"):
@@ -85,8 +92,8 @@ def check(c):
     if p.get("materialize_absent_handoff"):
         unsupported.append("materialize_absent_handoff: no such protection")
     if p.get("isolate_process_info"):
-        notes.append("isolate_process_info: by omission — only /proc/self (and a few /proc files) are granted; "
-                     "nono's process_info_mode itself is macOS-only")
+        unsupported.append("isolate_process_info: nono's process_info_mode is macOS-only; on Linux other "
+                           "processes' /proc entries stay readable")
     if p.get("strict"):
         notes.append("strict: no separate tier; the minimal profile below is the strictest")
     if p.get("max_processes"):

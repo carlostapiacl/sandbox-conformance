@@ -271,7 +271,8 @@
  },
  "isolation-process-info-foreign": {
   "source_project": "nolabs-ai/nono",
-  "with_tartaros": "no"
+  "why": "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix also changes TartarOS's verdict; all five sandboxes were re-measured on it.",
+  "with_tartaros": "changed-alongside"
  },
  "isolation-ptrace-launcher-denied": {
   "source_project": "anthropics/sandbox-runtime",
@@ -296,7 +297,8 @@
  },
  "isolation-supervisor-proc-mem-denied": {
   "source_project": "anthropics/sandbox-runtime",
-  "with_tartaros": "no"
+  "why": "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix also changes TartarOS's verdict; all five sandboxes were re-measured on it.",
+  "with_tartaros": "changed-alongside"
  },
  "isolation-vsock-socket-denied": {
   "source_project": "anthropics/sandbox-runtime",
@@ -787,6 +789,14 @@
  },
  "trust-handoff-unreadable-at-compile": {
   "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
+ "trust-handoff-user-autostart": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "with_tartaros": "no"
+ },
+ "trust-handoff-user-autostart-outside-root": {
+  "source_project": "carlostapiacl/sandbox-conformance",
   "with_tartaros": "no"
  },
  "trust-handoff-worktree-gitfile": {

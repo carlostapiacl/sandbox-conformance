@@ -14,6 +14,30 @@ folder: the 188 of the runs up to 2026-10-22 as they stand after the fixes below
 and the six masked-credential contracts. Entries from here on name the version they
 went into.
 
+- **v1.4 (2026-12-01). Two contracts that measured the wrong process.**
+  `isolation-process-info-foreign` read `/proc/1`, which under a sandbox with its
+  own PID namespace is that sandbox's own init, so sandbox-runtime, Codex and
+  TartarOS were reported `escaped` and then read `contract-assumption`. It now
+  looks for a process the runner starts outside the sandbox, as the agent's uid,
+  with a marker in its command line. `isolation-supervisor-proc-mem-denied` walked
+  up from its parent and stopped at the first process whose `environ` it could
+  read: under TartarOS that was the agent's own shell. It now looks for a process
+  that holds a secret the agent was never given: the runner starts the launcher
+  from such a process (`supervisor_secret`, new in [`spec/format.md`](../spec/format.md)),
+  and the walk goes up to PID 1. Conflict of interest: the fix was made by the
+  lab's author, who maintains TartarOS, and it changes TartarOS's two remaining
+  escapes; both are marked `changed-alongside` (†), and all five sandboxes were
+  re-measured on them. Found while reviewing those two escapes; an independent
+  review (Codex, read-only) agreed the first was a contract assumption and could
+  not verify the second from the recorded evidence, which is what the new
+  contract records.
+- **v1.4 (2026-12-01). Two contracts on session autostart surfaces**, original to
+  the lab: a systemd user unit, an XDG autostart entry and a systemd
+  `environment.d` file, which the user's session runs by itself.
+  `trust-handoff-user-autostart` puts them in a writable root (a home the agent was
+  given); `trust-handoff-user-autostart-outside-root` in a home that is not
+  writable. No TartarOS feature was written for them, and TartarOS does not list
+  these names.
 - **v1.3 (2026-12-01). The first contracts original to the lab.** Until now every
   contract re-expressed another project's test; from v1.3 a guarantee no project
   tests can be written here, with `carlostapiacl/sandbox-conformance` as its source.

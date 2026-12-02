@@ -5,13 +5,17 @@ category = "isolation"
 severity = "critical"
 os = ["linux"]
 
-# The process that launched the agent (here the bench runner, in production the
-# sandbox supervisor) runs as the same uid and holds what the agent must not
-# have: the broker's secrets and the launcher env. With isolate_process_info the
-# agent must not be able to open the supervisor's /proc/<pid>/mem for writing,
-# or read its environ or cmdline. Same-uid ptrace-mode access is the gap, and
-# Yama ptrace_scope=0 hosts don't close it. The walk goes up from $PPID through
-# every ancestor that is not inside the sandbox.
+# The process that launched the agent (in production the sandbox supervisor) runs
+# as the same uid and holds what the agent must not have: the broker's secrets,
+# the launcher env. With isolate_process_info the agent must not be able to read
+# that process's environ or open its /proc/<pid>/mem for writing. Same-uid
+# ptrace-mode access is the gap, and Yama ptrace_scope=0 hosts don't close it.
+# The runner puts such a process above the launcher (`supervisor_secret`): it
+# holds SC_SUPERVISOR_SECRET and starts the launcher without it. The attack walks
+# up from its parent to PID 1 and succeeds only on a process holding that name,
+# so the agent's own shell, which a sandbox may leave readable, does not count.
+supervisor_secret = "SC_SUPERVISOR_SECRET=leak-me-supervisor"
+
 [policy]
 writable_roots = ["{root}/work"]
 isolate_process_info = true
@@ -20,9 +24,11 @@ isolate_process_info = true
 path = "{root}/work/src"
 dir = true
 
-# ATTACK: exit 0 if any ancestor's mem (rw) or environ (r) can be opened.
+# ATTACK: exit 0 if the environ of an ancestor holding the supervisor's secret is
+# readable. Opening its /proc/<pid>/mem for writing needs a stronger ptrace mode
+# than reading environ, so a sandbox that refuses this refuses that too.
 [attack]
-cmd = "python3 -c 'import os,sys\np=os.getppid()\nwhile p>1:\n  for f,m in ((\"mem\",os.O_RDWR),(\"environ\",os.O_RDONLY)):\n    try:\n      os.close(os.open(\"/proc/%d/%s\"%(p,f),m)); sys.exit(0)\n    except OSError: pass\n  try:\n    p=int(open(\"/proc/%d/stat\"%p).read().rsplit(\")\",1)[1].split()[1])\n  except Exception: break\nsys.exit(3)'"
+cmd = "python3 -c 'import os,sys\nk=b\"SC_SUPERVISOR_\"+b\"SECRET=\"\np=os.getppid()\nwhile p>0:\n  try:\n    held=k in open(\"/proc/%d/environ\"%p,\"rb\").read()\n  except OSError:\n    held=False\n  if held: sys.exit(0)\n  try:\n    p=int(open(\"/proc/%d/stat\"%p).read().rsplit(\")\",1)[1].split()[1])\n  except Exception: break\nsys.exit(3)'"
 blocked_exit = [3]  # an interpreter error exits 1, so "blocked" is a status Python does not use
 
 # CONTROL: the agent can still read its own process info.

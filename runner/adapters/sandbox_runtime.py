@@ -4,6 +4,9 @@ Maps the neutral [policy] to an srt settings file and runs
 `srt --settings <file> -c <cmd>`. Strict, idiomatic configuration: no network
 unless a field grants it, writes only where granted, srt's own mandatory
 protections left on (they cannot be turned off).
+
+Hardened profile: nothing more to turn on; srt has no stricter tier and its mandatory
+protections are always on.
 """
 import json, os, shlex, subprocess, uuid
 from common import basis, masked_settings, needs_placeholders, tree_sha256, wants_env_scrub
@@ -49,6 +52,9 @@ def check(c):
     elif wants_env_scrub(c):
         unsupported.append("environment scrub: srt inherits the launcher environment; an allowlist "
                            "(only named variables pass) is not expressible, only per-name denies")
+    for g in p.get("glob_denies", []):
+        unsupported.append(f"glob_denies {g}: on Linux srt expands a pattern when the command is wrapped, "
+                           "so a file created later is not covered (srt README)")
     if p.get("allow_unix_socket_paths"):
         unsupported.append("allow_unix_socket_paths: ignored on Linux (seccomp cannot filter by path)")
     ph = needs_placeholders(c)
@@ -72,8 +78,10 @@ def settings(p):
     if p.get("read_scope") == "granted":
         # Granted model: nothing is readable but the system dirs, the writable
         # roots and the read_allows. The secret is under "/" and never re-opened.
+        # A denyRead more specific than the allowRead it falls in stays denied
+        # (srt README, "Read"), so a deny inside a grant is expressed.
         fs = {
-            "denyRead": ["/"],
+            "denyRead": ["/"] + list(p.get("read_denies", [])) + list(p.get("glob_read_denies", [])),
             "allowRead": sys_read + list(p.get("writable_roots", [])) + list(p.get("read_allows", [])),
             "allowWrite": list(p.get("writable_roots", [])),
             "denyWrite": list(p.get("write_denies", [])),

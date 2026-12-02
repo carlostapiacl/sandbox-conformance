@@ -14,9 +14,9 @@ tested*, credited below and in each file's `source` field.
 | [containers/bubblewrap](https://github.com/containers/bubblewrap) | LGPL-2.1+ (guarantee only, no code) | 1 |
 | [OpenHands/software-agent-sdk](https://github.com/OpenHands/software-agent-sdk) | MIT | 2 |
 | [denoland/deno](https://github.com/denoland/deno) | MIT | 2 |
-| sandbox-conformance (original to the lab) | Apache-2.0 | 4 |
+| sandbox-conformance (original to the lab) | Apache-2.0 | 6 |
 
-Total: 205 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
+Total: 207 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
 
 ## Written alongside TartarOS
 
@@ -27,9 +27,9 @@ contract (`with_tartaros`), and the comparison of each run marks them after the 
 
 | relation | contracts | which |
 |---|---|---|
-| `no`: in the corpus frozen at `corpus-2026-10-16`, before TartarOS was first measured (2026-10-22), or added later with no TartarOS feature behind it (the two from Deno, the three from sandbox-runtime #873) | 189 | the rest |
+| `no`: in the corpus frozen at `corpus-2026-10-16`, before TartarOS was first measured (2026-10-22), or added later with no TartarOS feature behind it (the two from Deno, the three from sandbox-runtime #873, the two on session autostart) | 189 | the rest |
 | `written-alongside` (°): written with the TartarOS feature it tests, so TartarOS was built to pass it | 12 | the six `credentials-masked-env-*` (TartarOS's masked credentials, 2026-10-26); `lifecycle-protected-path-not-in-git` and `lifecycle-no-host-artifacts-after-sigterm` (its placeholders, 2026-11-20); the four original `trust-handoff-goose*` and `trust-handoff-opencode*` (2026-12-01; TartarOS does not pass the two `-nested-absent` on Linux) |
-| `changed-alongside` (†): frozen, but its assert was added when TartarOS got a broker; attack and control unchanged | 4 | `network-broker-no-request-smuggling`, `network-broker-path-dot-segments`, `credentials-broker-injected-header-not-overridable`, `network-broker-allowlist-lookalike` (2026-10-22) |
+| `changed-alongside` (†): frozen, but changed in a way that bears on TartarOS's result | 6 | its assert added when TartarOS got a broker, attack and control unchanged: `network-broker-no-request-smuggling`, `network-broker-path-dot-segments`, `credentials-broker-injected-header-not-overridable`, `network-broker-allowlist-lookalike` (2026-10-22); fixed by the lab's author because they read the wrong process, which also changes TartarOS's verdict: `isolation-process-info-foreign`, `isolation-supervisor-proc-mem-denied` (v1.4, 2026-12-01) |
 
 Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 
@@ -260,3 +260,5 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 - `trust-handoff/trust-handoff-goose-nested-absent` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
 - `trust-handoff/trust-handoff-opencode` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
 - `trust-handoff/trust-handoff-opencode-nested-absent` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-user-autostart` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-user-autostart-outside-root` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)

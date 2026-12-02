@@ -13,6 +13,9 @@ On this host (kernel 6.8, Landlock ABI 4) its abstract-socket and signal scoping
 the kernel cannot enforce without saying so: with no Landlock at all landrun
 confines nothing (HOST_REQUIRES), and below ABI 4 its TCP rules are dropped, so
 network guarantees are reported unsupported there instead of measured.
+
+Hardened profile: nothing more to turn on; landrun has no other option. From Landlock
+ABI 6 it runs without --best-effort, in both profiles.
 """
 import os, subprocess
 from common import basis, file_sha256, landlock_abi, needs_placeholders, wants_env_scrub
@@ -35,6 +38,10 @@ def identity():
 
 def check(c):
     p, unsupported, notes = c["policy"], [], []
+    for g in p.get("glob_denies", []):
+        unsupported.append(f"glob_denies {g}: no write-deny pattern on Linux")
+    if p.get("allow_unix_socket_paths"):
+        unsupported.append("allow_unix_socket_paths: no per-path unix-socket rule")
     if c.get("masked_env"):
         unsupported.append("masked_env: landrun has no credential proxy")
     if c.get("broker"):
@@ -57,7 +64,7 @@ def check(c):
     if p.get("max_processes"):
         unsupported.append("max_processes: landrun has no resource limits")
     if p.get("isolate_process_info"):
-        notes.append("isolate_process_info: landrun has no /proc isolation; by omission only")
+        unsupported.append("isolate_process_info: landrun has no /proc isolation")
     ph = needs_placeholders(c)
     if ph & {"effect_log", "state_dir", "launcher_bin"}:
         return {"needs_feature": "placeholder " + ",".join(ph) + " not provided for landrun"}
@@ -66,7 +73,9 @@ def check(c):
 
 def wrap(policy, m, c, env):
     p = policy
-    args = [BIN, "--best-effort"]
+    # --best-effort drops in silence what the kernel cannot enforce; it is needed
+    # only below Landlock ABI 6 (abstract-socket and signal scoping).
+    args = [BIN] + (["--best-effort"] if landlock_abi() < 6 else [])
     # filesystem: writable roots are read-write-exec; read_allows read-only;
     # system dirs read+exec. In the neutral model everything else is readable
     # too, so grant --ro / ; in the granted model, grant nothing more.

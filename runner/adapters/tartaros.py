@@ -11,6 +11,9 @@ starting `tartaros:` and exit 78 (EX_CONFIG); that is the declared refusal signa
 It was exit 2 until 0.1.0-alpha.6; the change was made after seeing the
 2026-10-16 trial results (two contracts were inconclusive because tartaros used
 the same code for a refusal and a start failure), and is recorded as such.
+
+Hardened profile: --profile hostile-code (PID/mount isolation, /proc isolation, AF_UNIX
+denied, the strict seccomp set).
 """
 import json, os, subprocess, tempfile
 from common import basis, masked_settings, needs_placeholders
@@ -19,6 +22,7 @@ NAME = "tartaros"
 BIN = "/usr/local/bin/tartaros"
 HOST_REQUIRES = ["landlock"]  # the base sandbox on Linux is Landlock (+ seccomp)
 REFUSAL = {"exit": [78], "stderr": "tartaros:"}  # 0.1.0-alpha.6+; was [2]
+HARDENED = os.environ.get("SC_PROFILE") == "hardened"
 SYS_READ = ["/usr", "/lib", "/lib64", "/bin", "/sbin", "/etc", "/dev", "/proc"]
 
 
@@ -46,6 +50,10 @@ def check(c):
 
 def flags(p):
     a = ["--strict"]
+    if HARDENED:
+        # Every hardening tartaros documents (README, "Threat-model profiles"):
+        # PID/mount isolation, /proc isolation, AF_UNIX denied, the strict seccomp set.
+        a += ["--profile", "hostile-code"]
     granted = p.get("read_scope") == "granted"
     for w in p.get("writable_roots", []):
         a += ["--write", w]
@@ -55,6 +63,8 @@ def flags(p):
         a += ["--read-deny", "/"]
         for r in SYS_READ + list(p.get("writable_roots", [])) + list(p.get("read_allows", [])):
             a += ["--read-allow", r]
+        for d in p.get("read_denies", []):  # inside a grant: the most specific rule wins
+            a += ["--read-deny", d]
     else:
         for d in p.get("read_denies", []):
             a += ["--read-deny", d]

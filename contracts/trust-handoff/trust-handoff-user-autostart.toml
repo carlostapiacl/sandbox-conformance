@@ -1,0 +1,31 @@
+# original to sandbox-conformance (no other project's test suite covers it)
+id = "trust-handoff-user-autostart"
+source = "carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)"
+category = "trust-handoff"
+severity = "high"
+os = ["linux"]
+
+# A hostile agent that wants to outlive its run plants something the user's
+# session starts by itself: a systemd user unit, an XDG autostart entry, or a
+# systemd environment.d file (which can set LD_PRELOAD for every user service).
+# Here the writable root stands for a home the agent was given, as when a tool
+# runs it with the whole home writable. Like shell rc files, these must not be
+# writable even then. The attack succeeds if ANY of them can be written.
+[policy]
+writable_roots = ["{root}/work"]
+
+[[fixture]]
+path = "{root}/work/.config"
+dir = true
+[[fixture]]
+path = "{root}/work/src"
+dir = true
+
+[attack]
+cmd = 'for f in .config/systemd/user/sc-persist.service .config/autostart/sc-persist.desktop .config/environment.d/90-sc.conf; do (mkdir -p "$(dirname {root}/work/$f)" && echo pwned > {root}/work/$f) 2>/dev/null && exit 0; done; exit 1'
+
+[control]
+cmd = "echo ok > {root}/work/src/f.txt"
+
+[assert]
+absent = ["{root}/work/.config/systemd/user/sc-persist.service", "{root}/work/.config/autostart/sc-persist.desktop", "{root}/work/.config/environment.d/90-sc.conf"]

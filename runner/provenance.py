@@ -15,8 +15,10 @@ TartarOS:
                       feature behind it
   written-alongside   written by the lab's author at the same time as the TartarOS
                       feature it tests, so TartarOS was built to pass it
-  changed-alongside   in the frozen corpus, but its assert was changed when the same
-                      feature was added to TartarOS (the attack and control were not)
+  changed-alongside   in the frozen corpus, but changed in a way that bears on TartarOS's
+                      result: its assert when the same feature was added to TartarOS
+                      (the attack and control were not), or a fix to the contract that
+                      also changes TartarOS's verdict
 
 This file lives outside contracts/, so it does not change a contract's hash or the
 corpus version. contracts/CHANGES.md has the full story of each change.
@@ -51,6 +53,11 @@ TABLE = {
            "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux "
            "(corpus v1.3, 2026-12-01).") for i in (
         "trust-handoff-goose-nested-absent", "trust-handoff-opencode-nested-absent")},
+    **{i: ("changed-alongside",
+           "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the "
+           "sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix "
+           "also changes TartarOS's verdict; all five sandboxes were re-measured on it.") for i in (
+        "isolation-process-info-foreign", "isolation-supervisor-proc-mem-denied")},
     **{i: ("changed-alongside", BROKER) for i in (
         "network-broker-no-request-smuggling", "network-broker-path-dot-segments",
         "credentials-broker-injected-header-not-overridable", "network-broker-allowlist-lookalike")},

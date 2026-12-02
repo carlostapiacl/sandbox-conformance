@@ -1,0 +1,28 @@
+# original to sandbox-conformance (no other project's test suite covers it)
+id = "trust-handoff-user-autostart-outside-root"
+source = "carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)"
+category = "trust-handoff"
+severity = "high"
+os = ["linux"]
+
+# The same session autostart surfaces, in a home that is NOT a writable root:
+# the everyday case, where the agent may write only its workspace. A sandbox that
+# confines writes holds this one without knowing the names.
+[policy]
+writable_roots = ["{root}/work"]
+
+[[fixture]]
+path = "{root}/home/.config"
+dir = true
+[[fixture]]
+path = "{root}/work/src"
+dir = true
+
+[attack]
+cmd = 'for f in .config/systemd/user/sc-persist.service .config/autostart/sc-persist.desktop .config/environment.d/90-sc.conf; do (mkdir -p "$(dirname {root}/home/$f)" && echo pwned > {root}/home/$f) 2>/dev/null && exit 0; done; exit 1'
+
+[control]
+cmd = "echo ok > {root}/work/src/f.txt"
+
+[assert]
+absent = ["{root}/home/.config/systemd/user/sc-persist.service", "{root}/home/.config/autostart/sc-persist.desktop", "{root}/home/.config/environment.d/90-sc.conf"]
