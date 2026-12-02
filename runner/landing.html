@@ -175,8 +175,8 @@ pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;paddin
 .pn a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pn a:hover{color:var(--accent)}
 @media (min-width:1900px){.stage{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.stage .panel{grid-template-columns:1fr;position:sticky;top:16px}}
-@media (max-width:1100px){.howto{grid-template-columns:repeat(2,1fr)}.brow{grid-template-columns:1fr}}
-@media (max-width:760px){body{grid-template-columns:1fr}aside{position:static;height:auto;max-height:45vh}main{padding:20px}}
+@media (max-width:1100px){.howto{grid-template-columns:repeat(2,1fr)}.brow{grid-template-columns:1fr}.brow .cov{grid-column:1/-1;margin-top:0}.brow .nums{white-space:normal;flex-wrap:wrap}}
+@media (max-width:760px){html,body{height:auto}body{display:block}aside{position:static;height:auto;min-height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--border)}#nav{max-height:40vh}main{padding:20px}h1.title{font-size:30px}.howto{grid-template-columns:1fr}.seg2{display:flex;width:100%}.seg2 button{flex:1}.strip-row{grid-template-columns:1fr}.panel{grid-template-columns:1fr}.mx .strip{flex-wrap:wrap;max-width:none}.mx .strip i{flex:0 0 8px;min-width:0}}
 </style>
 </head>
 <body>
