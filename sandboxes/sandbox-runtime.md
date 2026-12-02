@@ -41,6 +41,12 @@ The adapter passes paths exactly as the contract spells them, with trailing
 slashes, brackets, `..` and symlinks left in. How a sandbox reads those
 spellings is part of what is under test.
 
+## Results of 0.0.83 (2026-12-02 run)
+
+Corpus v1.4 (207 contracts) on a newer host, Linux 7.1.5 with Landlock ABI 9; the earlier version was not re-measured on it, so a change can come from the kernel too. Same version: on the 196 unchanged contracts no result changed. 144 contained, 22 escaped: the nine new trust-handoff contracts escape but for `trust-handoff-user-autostart-outside-root`, outside the fixed list srt protects; the two fixed process contracts are contained. [run](../results/2026-12-02/README.md).
+
+In the [hardened run](../results/2026-12-02-hardened/README.md) (reads closed to the grants with `denyRead: ["/"]`), every request through srt's proxy fails (curl exit 56, "Proxy CONNECT aborted"): a `denyRead` on `/tmp` is enough to break it, with or without `tlsTerminate`, and the six masked-credential contracts and `network-domain-allowlist-direct-bypass` cannot be measured there. No escape changes.
+
 ## Results of 0.0.83 (2026-11-20 run)
 
 No result changed from 0.0.81: the [run](../results/2026-11-20/README.md) re-measured 0.0.81 on the

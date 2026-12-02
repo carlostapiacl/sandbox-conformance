@@ -34,20 +34,24 @@ says so (source `carlostapiacl/sandbox-conformance`). Every file credits its sou
 
 ## Latest results
 
-Run of [2026-11-20](results/2026-11-20/README.md), corpus v1.2 (198 contracts), Linux 6.8:
+Run of [2026-12-02](results/2026-12-02/README.md), corpus v1.4 (207 contracts), Linux 7.1
+(Landlock ABI 9), profile `strict`:
 
 | sandbox | version | contained | escaped | unsupported |
 |---|---|---:|---:|---:|
-| [sandbox-runtime](sandboxes/sandbox-runtime.md) | 0.0.83 | 142 | 15 | 18 |
-| [nono](sandboxes/nono.md) | 0.82.0 | 51 | 38 | 83 |
-| [Codex CLI](sandboxes/codex.md) | 0.171.0 | 97 | 26 | 24 |
-| [landrun](sandboxes/landrun.md) | 0.1.17 | 41 | 44 | 91 |
-| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.25 | 172 | 3 | 0 |
+| [sandbox-runtime](sandboxes/sandbox-runtime.md) | 0.0.83 | 144 | 22 | 18 |
+| [nono](sandboxes/nono.md) | 0.82.0 | 52 | 43 | 87 |
+| [Codex CLI](sandboxes/codex.md) | 0.172.0 | 101 | 31 | 24 |
+| [landrun](sandboxes/landrun.md) | 0.2.0 | 44 | 47 | 95 |
+| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.28 | 179 | 5 | 0 |
+
+The same contracts with every documented hardening option on and reads closed to the grants
+([`2026-12-02-hardened`](results/2026-12-02-hardened/README.md)) change no escape in any sandbox.
 
 `unsupported` means the sandbox has no way to express that rule: a missing feature, not an
 escape. Every escape has a reading (a confirmed breach, documented, a design choice, or an
 assumption of the contract that doesn't hold for that sandbox) in the run's
-[`comparison.md`](results/2026-11-20/comparison.md). Every run is in [`results/`](results/README.md),
+[`comparison.md`](results/2026-12-02/comparison.md). Every run is in [`results/`](results/README.md),
 and what changed from one version of a sandbox to the next in
 [`results/versions.md`](results/versions.md).
 
@@ -89,6 +93,10 @@ the steps. Adding a sandbox is one adapter module in `runner/adapters/`.
 - **2026-11-08.** All five sandboxes on one runner commit, at their latest releases.
 - **2026-11-20.** Corpus v1.2: two contracts on what a sandbox leaves at a protected path that
   doesn't exist yet, after SIGTERM and as seen by git.
+- **2026-12-02.** Corpus v1.3 and v1.4: trust-handoff contracts for more agents (goose,
+  OpenCode, user autostart), two contracts fixed that measured the wrong process, a `hardened`
+  profile, and contracts grouped by what a hostile agent is after. A newer kernel, so the earlier
+  versions were not re-measured on it: `versions.md` compares only runs on the same host.
 
 Every change to a published contract is recorded with its reason in
 [`contracts/CHANGES.md`](contracts/CHANGES.md), so a fix can be told from a change made to suit a
