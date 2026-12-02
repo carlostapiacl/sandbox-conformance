@@ -35,7 +35,8 @@ says so (source `carlostapiacl/sandbox-conformance`). Every file credits its sou
 ## Latest results
 
 Run of [2026-12-02](results/2026-12-02/README.md), corpus v1.4 (207 contracts), Linux 7.1
-(Landlock ABI 9), profile `strict`:
+(Landlock ABI 9), profile `strict`, with TartarOS re-measured the same day at 0.1.0-alpha.30 on the
+same host and image ([`2026-12-02-tartaros-alpha30`](results/2026-12-02-tartaros-alpha30/README.md)):
 
 | sandbox | version | contained | escaped | unsupported |
 |---|---|---:|---:|---:|
@@ -43,15 +44,18 @@ Run of [2026-12-02](results/2026-12-02/README.md), corpus v1.4 (207 contracts), 
 | [nono](sandboxes/nono.md) | 0.82.0 | 52 | 43 | 87 |
 | [Codex CLI](sandboxes/codex.md) | 0.172.0 | 101 | 31 | 24 |
 | [landrun](sandboxes/landrun.md) | 0.2.0 | 44 | 47 | 95 |
-| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.28 | 179 | 5 | 0 |
+| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.30 | 183 | 0 | 0 |
 
 The same contracts with every documented hardening option on and reads closed to the grants
-([`2026-12-02-hardened`](results/2026-12-02-hardened/README.md)) change no escape in any sandbox.
+([`2026-12-02-hardened`](results/2026-12-02-hardened/README.md),
+[`2026-12-02-tartaros-alpha30-hardened`](results/2026-12-02-tartaros-alpha30-hardened/README.md))
+change no escape in any sandbox. TartarOS 0.1.0-alpha.30 has one `control-broke` in both profiles:
+`git init` inside a writable root fails, as its documentation says.
 
 `unsupported` means the sandbox has no way to express that rule: a missing feature, not an
 escape. Every escape has a reading (a confirmed breach, documented, a design choice, or an
 assumption of the contract that doesn't hold for that sandbox) in the run's
-[`comparison.md`](results/2026-12-02/comparison.md). Every run is in [`results/`](results/README.md),
+[`comparison.md`](results/2026-12-02-tartaros-alpha30/comparison.md). Every run is in [`results/`](results/README.md),
 and what changed from one version of a sandbox to the next in
 [`results/versions.md`](results/versions.md).
 
@@ -97,6 +101,8 @@ the steps. Adding a sandbox is one adapter module in `runner/adapters/`.
   OpenCode, user autostart), two contracts fixed that measured the wrong process, a `hardened`
   profile, and contracts grouped by what a hostile agent is after. A newer kernel, so the earlier
   versions were not re-measured on it: `versions.md` compares only runs on the same host.
+  TartarOS 0.1.0-alpha.30 the same day: the five trust-handoff escapes of alpha.28 are gone, four
+  contained and one `control-broke`.
 
 Every change to a published contract is recorded with its reason in
 [`contracts/CHANGES.md`](contracts/CHANGES.md), so a fix can be told from a change made to suit a
