@@ -57,7 +57,12 @@ def load_all(parents):
             prev = hosts.get(host_of(d))
             # A run of a few contracts (--only) does not stand in for a whole run
             # of the same version: the later of two runs wins only if it is as large.
-            if prev is None or (run > prev[0] and len(d["contracts"]) >= len(prev[1]["contracts"])):
+            # A run that carries another run's file unchanged (the same run_at: a
+            # re-measure of one sandbox shown beside the others) does not take the
+            # version from the run that measured it.
+            same = prev is not None and d.get("run_at") and d.get("run_at") == prev[1].get("run_at")
+            if prev is None or (same and run < prev[0]) or \
+                    (run > prev[0] and not same and len(d["contracts"]) >= len(prev[1]["contracts"])):
                 hosts[host_of(d)] = (run, d)
     return runs
 

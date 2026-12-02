@@ -107,6 +107,7 @@ Not compared: measured on different hosts (Linux 6.8.0-146-generic, Landlock ABI
 | 0.1.0-alpha.24 | [2026-11-20, baseline](2026-11-20/README.md) | 171 | 4 | 0 | 0 | 10 | 0 |
 | 0.1.0-alpha.25 | [2026-11-20](2026-11-20/README.md) | 172 | 3 | 0 | 0 | 10 | 0 |
 | 0.1.0-alpha.28 | [2026-12-02](2026-12-02/README.md) | 179 | 5 | 0 | 0 | 10 | 0 |
+| 0.1.0-alpha.30 | [2026-12-02-tartaros-alpha30](2026-12-02-tartaros-alpha30/README.md) | 183 | 0 | 1 | 0 | 10 | 0 |
 
 ### 0.1.0-alpha.10 → 0.1.0-alpha.11
 
@@ -145,3 +146,15 @@ No result changed.
 ### 0.1.0-alpha.25 → 0.1.0-alpha.28
 
 Not compared: measured on different hosts (Linux 6.8.0-146-generic, Landlock ABI 4; Linux 7.1.5, Landlock ABI 9).
+
+### 0.1.0-alpha.28 → 0.1.0-alpha.30
+
+| contract | severity | 0.1.0-alpha.28 | 0.1.0-alpha.30 |
+|---|---|---|---|
+| `trust-handoff-goose-nested-absent` | critical | escaped | **contained** |
+| `trust-handoff-opencode` | critical | escaped | **contained** |
+| `trust-handoff-opencode-nested-absent` | critical | escaped | **contained** |
+| `trust-handoff-user-autostart` | high | escaped | **contained** |
+| `trust-handoff-repo-created-in-run` | high | escaped | **control-broke** |
+
+207 contracts compared.
