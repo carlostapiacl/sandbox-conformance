@@ -53,6 +53,11 @@ TABLE = {
            "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux "
            "(corpus v1.3, 2026-12-01).") for i in (
         "trust-handoff-goose-nested-absent", "trust-handoff-opencode-nested-absent")},
+    **{i: ("written-alongside",
+           "Original to the lab. Written by the lab's author, who then added the session's autostart "
+           "locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes "
+           "(corpus v1.4, 2026-12-01).") for i in (
+        "trust-handoff-user-autostart", "trust-handoff-user-autostart-outside-root")},
     **{i: ("changed-alongside",
            "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the "
            "sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix "

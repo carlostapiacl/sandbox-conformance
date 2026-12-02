@@ -6,7 +6,7 @@ option on: [`2026-12-02-hardened`](../2026-12-02-hardened/README.md).
 
 > **Conflict of interest.** TartarOS is maintained by the author of this lab. Its adapter goes
 > through the same review as the others, and every result file says so (`conflict_of_interest`).
-> 18 contracts were written alongside a TartarOS feature or changed when TartarOS got it
+> 20 contracts were written alongside a TartarOS feature or changed when TartarOS got it
 > (`corpus/provenance.json`, marked `°` and `†` in [`comparison.md`](comparison.md)); the landing
 > page can leave them out. TartarOS's readings are the author's, and each one says so.
 

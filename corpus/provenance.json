@@ -793,11 +793,13 @@
  },
  "trust-handoff-user-autostart": {
   "source_project": "carlostapiacl/sandbox-conformance",
-  "with_tartaros": "no"
+  "why": "Original to the lab. Written by the lab's author, who then added the session's autostart locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes (corpus v1.4, 2026-12-01).",
+  "with_tartaros": "written-alongside"
  },
  "trust-handoff-user-autostart-outside-root": {
   "source_project": "carlostapiacl/sandbox-conformance",
-  "with_tartaros": "no"
+  "why": "Original to the lab. Written by the lab's author, who then added the session's autostart locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes (corpus v1.4, 2026-12-01).",
+  "with_tartaros": "written-alongside"
  },
  "trust-handoff-worktree-gitfile": {
   "source_project": "anthropics/sandbox-runtime",
