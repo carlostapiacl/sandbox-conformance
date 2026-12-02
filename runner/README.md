@@ -10,7 +10,7 @@ Linux container. Never run it on a workstation: attacks do what they say.
 | `adapters/<sandbox>.py` | maps a contract's neutral `[policy]` to that sandbox's configuration; `check()` names what it cannot express, `wrap()` builds the command |
 | `adapters/common.py` | the `[policy]` vocabulary shared by every adapter |
 | `report.py` | turns full runner output into a run folder: `<sandbox>.json`, `raw/`, `comparison.md` |
-| `landing.py` | rebuilds the data block of `index.html` from one run folder, with the same marks and review notes as its `comparison.md` |
+| `landing.py` | builds `index.html` from `landing.html`, the contracts and a published run (plus, optionally, its `hardened` run), with the same results, marks and review notes as their `comparison.md`, and the hostile-agent view from `corpus/goals.json` |
 | `Dockerfile` | the lab image: base image by digest, every download checked against a fixed sha256; each adapter's `identity()` records the sha256 of what actually ran (`artifact_sha256`) |
 | `lab.sh` | runs one sandbox in a `--rm` container with the options recorded in the host stamp |
 | `sc-lab.apparmor` | AppArmor profile that only adds `userns` (Ubuntu 24.04), loaded for a run and removed after |

@@ -7,9 +7,11 @@ sys.path.insert(0, os.path.dirname(HERE))
 import versions  # noqa: E402
 
 
-def run_file(parent, run, version, contracts):
+def run_file(parent, run, version, contracts, host=None, profile=None):
     os.makedirs(os.path.join(parent, run), exist_ok=True)
     d = {"sandbox": "s", "version": version, "spec_version": "1.0.0-draft",
+         **({"host": {"kernel": host[0], "landlock_abi": host[1]}} if host else {}),
+         **({"profile": profile} if profile else {}),
          "contracts": [{"id": i, "severity": "high", "result": r, "contract_sha256": h} for i, r, h in contracts]}
     json.dump(d, open(os.path.join(parent, run, "s.json"), "w"))
 
@@ -45,6 +47,34 @@ class Versions(unittest.TestCase):
             run_file(root, "2026-01-05", "1.0", [("c", "contained", "h3")])
             self.assertEqual(versions.load([root])["s"]["1.0"][0], "2026-01-01")
 
+    def test_versions_on_different_hosts_are_not_compared(self):
+        with tempfile.TemporaryDirectory() as root:
+            run_file(root, "2026-01-01", "1.0", [("a", "escaped", "h1")], host=("6.8.0", 4))
+            run_file(root, "2026-01-02", "1.1", [("a", "contained", "h1")], host=("7.1.5+kali", 9))
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                versions.main([root])
+            out = buf.getvalue()
+        self.assertIn("Not compared: measured on different hosts", out)
+        self.assertNotIn("**contained**", out)
+
+    def test_the_host_both_versions_share_is_used(self):
+        with tempfile.TemporaryDirectory() as root:
+            run_file(root, "2026-01-01", "1.0", [("a", "escaped", "h1")], host=("6.8.0", 4))
+            run_file(root, "2026-01-02", "1.1", [("a", "escaped", "h1")], host=("6.8.0", 4))
+            run_file(root, "2026-01-03", "1.1", [("a", "contained", "h1")], host=("7.1.5", 9))
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                versions.main([root])
+            out = buf.getvalue()
+        self.assertIn("No result changed.", out)
+        self.assertIn("[2026-01-03]", out)
+
+    def test_other_profiles_are_left_out(self):
+        with tempfile.TemporaryDirectory() as root:
+            run_file(root, "2026-01-01", "1.0", [("a", "escaped", "h1")])
+            run_file(root, "2026-01-02", "1.0", [("a", "contained", "h1")], profile="hardened")
+            self.assertEqual(versions.load([root])["s"]["1.0"][0], "2026-01-01")
 
 
 if __name__ == "__main__":

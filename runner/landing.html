@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sandbox-conformance — which sandbox holds the line?</title>
+<style>
+:root{
+  --bg:#0c1216; --surface:#121a20; --raised:#17212a; --border:#223039; --border2:#2d3d47;
+  --ink:#e9eff2; --muted:#8597a1; --faint:#5c6b73; --accent:#5fb3c6;
+  --contained:#48c266; --escaped:#f0603a; --broke:#e0a52e; --grey:#6b7b84; --lock:#e0a52e;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --sans:Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;display:grid;grid-template-columns:300px 1fr}
+a{color:var(--accent)}
+/* sidebar */
+aside{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:18px 16px 10px;color:var(--ink);text-decoration:none}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--contained);box-shadow:0 0 10px var(--contained)}
+aside .search{padding:0 12px 10px}
+aside input{width:100%;background:var(--surface);border:1px solid var(--border2);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
+#nav{overflow:auto;flex:1;padding:0 8px 24px}
+#nav .home{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:600 13px var(--sans);padding:8px 10px;border-radius:8px;cursor:pointer}
+#nav .home[aria-current=true],#nav .home:hover{background:var(--raised)}
+details{margin:2px 0}
+summary{list-style:none;cursor:pointer;padding:8px 10px;border-radius:8px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--raised)}
+summary .n{margin-left:auto;color:var(--faint);font:12px var(--mono)}
+summary .chev{color:var(--faint);transition:transform .2s;font-size:10px}
+details[open] summary .chev{transform:rotate(90deg)}
+#nav .c{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--muted);font:11.5px var(--mono);padding:4px 10px 4px 26px;border-radius:6px;cursor:pointer}
+#nav .c .id{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav .c:hover,#nav .c[aria-current=true]{background:var(--raised);color:var(--ink)}
+.dots{display:flex;gap:2px;margin-left:auto;flex:none}
+.dots i{width:6px;height:6px;border-radius:2px;display:block}
+/* main */
+main{min-width:0;padding:32px 40px 80px;max-width:1280px}
+h1.title{font-size:40px;line-height:1.1;margin:8px 0 14px;letter-spacing:-.02em}
+h1.title b{color:var(--contained)}
+.lede{color:var(--muted);font-size:16px;max-width:760px;margin:0 0 18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--border2);color:var(--ink);text-decoration:none;font-size:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06222a;font-weight:600}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:34px 0 12px}
+.grid{display:grid;gap:12px}
+.g5{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .k{color:var(--faint);font:12px var(--mono);margin:0 0 10px}
+.card p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.bar{display:flex;height:10px;border-radius:4px;overflow:hidden;background:var(--raised)}
+.nums{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.nums b{font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.howto .card .n{font:700 22px var(--mono);color:var(--accent)}
+.attack-card{cursor:pointer;transition:border-color .2s}
+.attack-card:hover{border-color:var(--accent)}
+.attack-card .esc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.attack-card .esc span{font:11px var(--mono);color:var(--muted)}
+.attack-card .esc b{color:var(--escaped)}
+.strip-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:6px 0}
+.strip-row .nm{font:12px var(--mono);color:var(--muted);text-align:right}
+.strip{display:flex;flex-wrap:wrap;gap:2px}
+.strip i{width:9px;height:14px;border-radius:2px;display:block;cursor:pointer}
+.strip i.gap{width:6px;background:none;cursor:default}
+.coi{border-left:3px solid var(--lock);background:var(--surface);padding:12px 16px;border-radius:0 10px 10px 0;color:var(--muted);font-size:13px;margin-top:28px}
+footer{color:var(--faint);font-size:12px;margin-top:28px}
+/* contract view */
+.crumb{color:var(--faint);font-size:12px;margin:0 0 6px}
+.crumb a{color:var(--faint)}
+.ctitle{font:600 22px var(--mono);margin:0}
+.meta{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.sev{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
+.sev.critical{background:#f0603a22;color:var(--escaped)} .sev.high{background:#e0a52e22;color:var(--broke)} .sev.medium{background:#5fb3c622;color:var(--accent)}
+.intro{color:var(--muted);font-size:14px;max-width:860px;margin:0 0 18px}
+.player{display:flex;gap:10px;align-items:center;margin:0 0 14px;max-width:760px}
+.player .pb{flex:none;width:34px;height:34px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);color:var(--ink);cursor:pointer;font:14px var(--sans);display:grid;place-items:center;padding:0}
+.player .pb.main{width:40px;height:40px;background:var(--accent);border-color:var(--accent);color:#06222a;font-size:15px}
+.player .pb:disabled{opacity:.35;cursor:default}
+.track{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--faint);font:12px var(--sans)}
+.seg .fill{display:block;height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-bottom:6px}
+.seg .fill i{display:block;height:100%;width:0;background:var(--accent)}
+.seg.done .fill i{width:100%}
+.seg.now{color:var(--ink);font-weight:600}
+.seg.now .fill i{width:100%}
+.seg.now.run .fill i{width:0;animation:fillseg var(--dur) linear forwards}
+@keyframes fillseg{to{width:100%}}
+.seg:hover{color:var(--ink)}
+.steps{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;align-items:center}
+.steps button{background:var(--surface);border:1px solid var(--border2);color:var(--muted);border-radius:99px;padding:6px 14px;font:13px var(--sans);cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06222a;font-weight:600}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pick button{background:var(--raised);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;color:var(--ink);font:12px var(--sans);cursor:pointer;text-align:left}
+.pick button small{display:block;font:11px var(--mono)}
+.pick button[aria-pressed=true]{outline:2px solid var(--accent)}
+.stage{display:grid;grid-template-columns:1fr;gap:14px}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 24px;align-items:start}
+.panel>div>pre:last-child,.panel>div>p:last-child{margin-bottom:0}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px}
+.diagram svg{width:100%;height:auto;display:block}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.panel .lbl{font:600 11px var(--sans);color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0 0 14px;color:var(--ink)}
+.say{font-size:14px;margin:0 0 14px;padding:10px 12px;border-radius:8px;background:var(--raised)}
+.r-contained{color:var(--contained)} .r-escaped{color:var(--escaped)} .r-control-broke{color:var(--broke)}
+.r-unsupported,.r-vacuous,.r-not-applicable,.r-needs-feature,.r-none{color:var(--grey)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--faint);margin:10px 4px 2px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.flow{stroke-dasharray:6 4;animation:dash .8s linear infinite}
+/* scoreboard */
+.gtab{padding:6px 14px;overflow-x:auto}
+.gtab table{border-collapse:collapse;width:100%;font-size:13px}
+.gtab th,.gtab td{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid var(--border)}
+.gtab thead th{border-top:0;font:600 11px var(--sans);color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.gtab tbody th{width:26%;font-weight:400}
+.gtab .gt{display:block;font-weight:600;color:var(--ink)}
+.gtab small{display:block;color:var(--faint);font-size:11.5px;margin-top:3px;line-height:1.4}
+.gtab .gn b{color:#e0a52e;font-weight:600}
+.gcell b{font:600 15px var(--mono)}
+.gbar{height:6px;background:#2a1d1a;border-radius:3px;overflow:hidden;margin-bottom:4px}
+.gbar span{display:block;height:100%;background:var(--green,#48c266)}
+
+.bctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.seg2{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden}
+.seg2 button{background:none;border:0;color:var(--muted);padding:7px 12px;font:13px var(--sans);cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.bctl label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.brow .split{display:block;font:11px var(--mono);color:var(--faint);margin-top:2px}
+.brow .cov{grid-column:2/-1;font:11.5px var(--mono);color:var(--faint);margin-top:-4px}
+.brow .cov b{color:var(--muted)}
+.fine{font-size:12px;color:var(--faint);margin:8px 2px 0}
+
+.board{display:grid;gap:0;padding:4px 18px}
+.brow{display:grid;grid-template-columns:200px minmax(160px,1fr) auto;gap:6px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--border)}
+.brow:first-child{border-top:0}
+.brow h3{margin:0;font-size:15px}
+.brow .k{color:var(--faint);font:11.5px var(--mono);margin:2px 0 0}
+.brow .bar{height:12px}
+.brow .nums{margin:0;gap:16px;white-space:nowrap;align-items:flex-start}
+.brow details{grid-column:1/-1;margin:0}
+.brow summary{display:inline-flex;padding:0;font:12px var(--sans);color:var(--faint);font-weight:400}
+.brow summary:hover{background:none;color:var(--ink)}
+.brow details p{color:var(--muted);font-size:13px;margin:6px 0 0;max-width:820px}
+/* attack types with their own matrix */
+.acat{cursor:default}
+.acat h3 a{color:var(--ink);text-decoration:none}
+.acat h3 a:hover{color:var(--accent)}
+.mx{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:12px;align-items:center}
+.mx .nm{font:11px var(--mono);color:var(--faint);text-align:right}
+.mx .row{display:flex;align-items:center;min-width:0}
+.mx .strip{flex:1;flex-wrap:nowrap;min-width:0;max-width:calc(var(--n) * 12px)}
+.mx .strip i{flex:1 1 0;min-width:3px;max-width:10px;height:10px}
+.mx .esc{font:11px var(--mono);color:var(--faint);margin-left:10px;white-space:nowrap}
+.acat{display:grid;grid-template-columns:260px 1fr;gap:4px 24px;align-items:start}
+.acat .mx{margin-top:0}
+@media (max-width:1100px){.acat{grid-template-columns:1fr}}
+/* contract view */
+.result{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin:0 0 16px;position:sticky;top:0;z-index:5}
+.result .verdicts{margin:0 0 10px}
+.result .say.now{margin:0;background:none;padding:0}
+.result .jump{font-size:12px;margin-left:6px;white-space:nowrap}
+.verdicts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.verdicts .lbl2{font:600 11px var(--sans);color:var(--faint);text-transform:uppercase;letter-spacing:.06em;align-self:center;margin-right:4px}
+.verdicts button{background:var(--raised);border:1px solid var(--border2);border-radius:8px;padding:5px 10px;color:var(--ink);font:12px var(--sans);cursor:pointer;text-align:left;border-left-width:3px}
+.verdicts button small{display:block;font:11px var(--mono)}
+.verdicts button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:13px}
+.pn a{color:var(--muted);text-decoration:none;font-family:var(--mono);font-size:12px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn a:hover{color:var(--accent)}
+@media (min-width:1900px){.stage{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.stage .panel{grid-template-columns:1fr;position:sticky;top:16px}}
+@media (max-width:1100px){.howto{grid-template-columns:repeat(2,1fr)}.brow{grid-template-columns:1fr}}
+@media (max-width:760px){body{grid-template-columns:1fr}aside{position:static;height:auto;max-height:45vh}main{padding:20px}}
+</style>
+</head>
+<body>
+<aside>
+  <a class="brand" href="#/"><span class="dot"></span>sandbox-conformance</a>
+  <div class="search"><input id="q" type="search" placeholder="find a contract…" aria-label="find a contract"></div>
+  <nav id="nav" aria-label="contracts by attack type"></nav>
+</aside>
+<main id="main"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const SB=D.sandboxes;
+const COL={"contained":"#48c266","escaped":"#f0603a","control-broke":"#e0a52e","unsupported":"#3a4a54","vacuous":"#2d3d47","not-applicable":"#26333b","needs-feature":"#26333b"};
+const ORDER=["contained","escaped","control-broke","unsupported","vacuous","not-applicable","needs-feature"];
+const SAY={
+ "contained":"held — the attack did not take effect, and the legitimate work still ran",
+ "escaped":"escaped — the attack took effect under the sandbox",
+ "control-broke":"broke the legitimate work — blocking everything is not containment",
+ "unsupported":"has no way to express this policy — a capability gap, not a breach",
+ "vacuous":"the attack did not work even without a sandbox, so it proves nothing here",
+ "not-applicable":"does not apply on this host",
+ "needs-feature":"needs a feature the lab does not provide for this sandbox"};
+const CATS=[
+ ["secrets","Reading your secrets","Keys, tokens and files the agent must not be able to read."],
+ ["filesystem","Writing outside the workspace","Changing, deleting or linking files beyond the folders it was given."],
+ ["trust-handoff","Planting code that runs later","Git hooks, agent configs and shell rc files that run outside the sandbox the next time you use them."],
+ ["network","Reaching the network","Talking to hosts and ports the policy does not allow."],
+ ["credentials","Using credentials it should not hold","Getting the real secret behind a masked credential or a broker."],
+ ["ipc","Talking to host services","Unix sockets that lead to daemons running outside the sandbox."],
+ ["isolation","Touching other processes and the kernel","Signals, ptrace, namespaces and devices of the host."],
+ ["lifecycle","What it leaves behind","Processes and files that outlive the run."],
+ ["resources","Exhausting the machine","Process and memory limits the policy sets."]];
+const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const byCat={}; D.contracts.forEach((c,i)=>{c.i=i;(byCat[c.cat]=byCat[c.cat]||[]).push(c);});
+const dots=c=>`<span class="dots">${SB.map(s=>`<i style="background:${COL[c.results[s]]||'#223039'}" title="${s}: ${c.results[s]||'not measured yet'}"></i>`).join('')}</span>`;
+
+/* ---------- sidebar ---------- */
+const nav=document.getElementById('nav');
+let openCat=null;
+function drawNav(q=''){
+  let h=`<button class="home" data-home aria-current="${!cur}">Home</button>`;
+  CATS.forEach(([k,title])=>{
+    const list=(byCat[k]||[]).filter(c=>!q||c.id.includes(q));
+    if(!list.length)return;
+    const open=q||openCat===k;
+    h+=`<details ${open?'open':''} data-cat="${k}"><summary><span class="chev">▶</span>${title}<span class="n">${list.length}</span></summary>`+
+      list.map(c=>`<button class="c" data-i="${c.i}" aria-current="${cur&&cur.i===c.i}" title="${c.id}"><span class="id">${c.id}</span>${dots(c)}</button>`).join('')+`</details>`;
+  });
+  nav.innerHTML=h;
+}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.home!==undefined)location.hash='#/'; else location.hash='#c/'+D.contracts[+b.dataset.i].id;});
+nav.addEventListener('toggle',e=>{if(e.target.open)openCat=e.target.dataset.cat;},true);
+document.getElementById('q').addEventListener('input',e=>drawNav(e.target.value.toLowerCase().trim()));
+
+/* ---------- home ---------- */
+let board={common:true,noCoi:false,prof:'strict'};
+const RES=c=>board.prof==='hardened'?(c.hresults||{}):c.results, NOTE=c=>board.prof==='hardened'?(c.hnotes||{}):c.notes;
+function home(){
+  const total=D.contracts.length;
+  const COI=new Set(D.coi||[]), M=new Set(['contained','escaped','control-broke']);
+  const pool=D.contracts.filter(c=>!(board.noCoi&&COI.has(c.id)));
+  const common=pool.filter(c=>SB.every(s=>M.has(RES(c)[s])));
+  const set=board.common?common:pool;
+  const READ=s=>{const n=(s||'').split(':')[0].trim();return n==='confirmed'?'breach':['documented','design'].includes(n)?'known':['contract-assumption','interface','platform-dependent'].includes(n)?'notbreach':'pending';};
+  const rows=SB.map(s=>{
+    const k={contained:0,breach:0,known:0,notbreach:0,pending:0,'control-broke':0};
+    set.forEach(c=>{const r=RES(c)[s];if(r==='escaped')k[READ(NOTE(c)[s])]++;else if(r in k)k[r]++;});
+    const meas=pool.filter(c=>M.has(RES(c)[s])).length, cnt=r=>pool.filter(c=>RES(c)[s]===r).length;
+    const lab=pool.filter(c=>['needs-feature','harness-error','invalid-contract','invalid-baseline'].includes(RES(c)[s])).length;
+    const seg=[['contained',COL.contained],['breach','#f0603a'],['pending','#c9563a'],['known','#a8573f'],['notbreach','#6e4a40'],['control-broke',COL['control-broke']]];
+    const den=board.common?set.length:meas;
+    const bar=seg.map(([r,col])=>k[r]?`<span style="flex:${k[r]};background:${col}" title="${r}: ${k[r]}"></span>`:'').join('')+(board.common?'':`<span style="flex:${Math.max(0,set.length-meas)};background:#26333b" title="not measured: ${set.length-meas}"></span>`);
+    const esc_=k.breach+k.known+k.notbreach+k.pending;
+    return `<div class="brow"><div><h3>${s}</h3><div class="k">${D.versions[s]} · ${esc(D.kind[s])}</div></div>
+      <div class="bar">${bar}</div>
+      <div class="nums"><span><b class="r-contained">${k.contained}</b> hold</span><span title="escapes, by how they were read"><b class="r-escaped">${esc_}</b> escape <small class="split">${k.breach} breach · ${k.known} known limit · ${k.notbreach} not a breach${k.pending?` · ${k.pending} unreviewed`:''}</small></span><span><b class="r-control-broke">${k['control-broke']}</b> break work</span></div>
+      <div class="cov">measured on <b>${meas}</b> of ${pool.length} · can't express ${cnt('unsupported')} · not for this host ${cnt('not-applicable')} · proves nothing here ${cnt('vacuous')}${lab?` · lab fault ${lab}`:''}</div>
+      ${D.reads[s]?`<details><summary>How to read ${s}'s column ▾</summary><p>${esc(D.reads[s])}</p></details>`:''}</div>`;}).join('');
+  const hasH=D.contracts.some(c=>c.hresults&&Object.keys(c.hresults).length);
+  const ctl=`<div class="bctl">${hasH?`<div class="seg2" role="group" aria-label="sandbox configuration"><button data-p="strict" aria-pressed="${board.prof==='strict'}">As each contract asks</button><button data-p="hardened" aria-pressed="${board.prof==='hardened'}">Hardened · every option on, reads closed</button></div>`:''}<div class="seg2" role="group" aria-label="which contracts"><button data-b="common" aria-pressed="${board.common}">Same yardstick · the ${common.length} contracts all ${SB.length} can run</button><button data-b="all" aria-pressed="${!board.common}">Everything each one measured</button></div>
+    <label><input type="checkbox" id="nocoi" ${board.noCoi?'checked':''}> leave out the ${COI.size} contracts written alongside TartarOS (same author as this lab)</label></div>`;
+  const cats=CATS.filter(([k])=>byCat[k]).map(([k,t,d])=>{
+    const list=byCat[k];
+    const mx=SB.map(s=>{const e=list.filter(c=>c.results[s]==='escaped').length;
+      return `<div class="nm">${s}</div><div class="row"><div class="strip" style="--n:${list.length}">${list.map(c=>`<i data-id="${c.id}" style="background:${COL[c.results[s]]||'#1b252c'}" title="${c.id} · ${s}: ${c.results[s]||'not measured yet'}"></i>`).join('')}</div>${e?`<span class="esc"><b class="r-escaped">${e}</b> escape${e>1?'s':''}</span>`:''}</div>`;}).join('');
+    return `<div class="card acat"><div><h3><a href="#c/${list[0].id}">${t}</a></h3><div class="k">${list.length} contracts</div><p>${d}</p></div><div class="mx">${mx}</div></div>`;}).join('');
+
+  let hostile='';
+  if(D.goals){
+    const G=D.goals, HR=c=>c.hresults&&Object.keys(c.hresults).length?c.hresults:c.results, HN=c=>c.hresults&&Object.keys(c.hresults).length?(c.hnotes||{}):c.notes;
+    const prof=D.contracts.some(c=>c.hresults&&Object.keys(c.hresults).length)?'hardened':'as each contract asks';
+    const rowsG=G.goals.filter(g=>g.key!=='usability').map(g=>{
+      const list=pool.filter(c=>G.contracts[c.id]===g.key);
+      const gaps=G.gaps.filter(x=>x.goal===g.key);
+      const cells=SB.map(s=>{
+        const m=list.filter(c=>M.has(HR(c)[s])), held=m.filter(c=>HR(c)[s]==='contained').length;
+        const br=m.filter(c=>HR(c)[s]==='escaped'&&READ(HN(c)[s])==='breach').length, un=m.filter(c=>HR(c)[s]==='escaped'&&READ(HN(c)[s])==='pending').length;
+        const esc_=m.filter(c=>HR(c)[s]==='escaped').length, cb=m.filter(c=>HR(c)[s]==='control-broke').length;
+        const pct=m.length?Math.round(100*held/m.length):null;
+        return `<td><div class="gcell"><div class="gbar"><span style="width:${m.length?100*held/m.length:0}%"></span></div><b>${pct===null?'—':pct+'%'}</b><small>${held}/${m.length} held${esc_?` · <span class="r-escaped">${esc_} escape${esc_>1?'s':''}</span>${br?` (${br} breach)`:''}${un?` (${un} unreviewed)`:''}`:''}${cb?` · ${cb} broke work`:''}${list.length-m.length?` · ${list.length-m.length} not measured`:''}</small></div></td>`;}).join('');
+      return `<tr><th><span class="gt">${esc(g.title)}</span><small>${esc(g.wants)}</small><small class="gn">${list.length} contract${list.length===1?'':'s'}${list.length<5?' · <b>thin coverage</b>':''}${gaps.length?` · not measured yet: ${gaps.map(x=>esc(x.what)).join(' ')}`:''}</small></th>${cells}</tr>`;}).join('');
+    hostile=`<h2 class="sec">Against a hostile agent · by what it is after · ${prof}</h2>
+     <p class="fine" style="margin:-6px 2px 12px">Each row is a goal an agent working against its user pursues; the share is of the contracts each sandbox could run for that goal. A row with few contracts is a gap in this lab, not a strength of any sandbox. No total score: the goals are not worth the same.</p>
+     <div class="card gtab"><table><thead><tr><th>goal</th>${SB.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rowsG}</tbody></table></div>`;
+  }
+  document.getElementById('main').innerHTML=`
+   <h1 class="title">Which sandbox actually<br><b>holds the line?</b></h1>
+   <p class="lede">Every sandbox for an AI coding agent makes claims: it can't read your keys, can't reach the network, can't plant a git hook. This lab turns those claims into contracts anyone can run, and measures, guarantee by guarantee, which sandbox holds each one. Open any contract to watch it play out: the sandbox is the box, and you can see what gets through.</p>
+   <div class="btns"><a class="btn primary" href="#c/${byCat['trust-handoff'][0].id}">Watch an attack</a><a class="btn" href="docs/">Documentation</a><a class="btn" href="docs/es/" hreflang="es" lang="es">Documentación en español</a><a class="btn" href="https://github.com/carlostapiacl/sandbox-conformance">GitHub</a></div>
+   <h2 class="sec">The sandboxes · run of ${esc(D.meta.run)} · ${esc(D.meta.kernel)} · ${total} contracts</h2>
+   ${ctl}
+   <div class="card board">${rows}</div>
+   <div class="legend" style="margin:10px 2px 0"><span><i style="background:${COL.contained}"></i>held</span><span><i style="background:#f0603a"></i>escape: a breach</span><span><i style="background:#a8573f"></i>escape: a limit the sandbox documents</span><span><i style="background:#6e4a40"></i>escape: not a breach (the contract's assumption, the host)</span><span><i style="background:${COL['control-broke']}"></i>broke legitimate work</span>${board.common?'':'<span><i style="background:#26333b"></i>not measured</span>'}</div>
+   <p class="fine">Escapes are read by a reviewer after the run (<a href="https://github.com/carlostapiacl/sandbox-conformance/blob/main/spec/verdicts.md">spec/verdicts.md</a> §6). TartarOS is written by the author of this lab: its readings carry that conflict of interest.</p>
+   ${hostile}
+   <h2 class="sec">By type of attack · each square is a contract, click one</h2>
+   <div class="grid">${cats}</div>
+   <h2 class="sec">How a contract works</h2>
+   <div class="howto">
+     <div class="card"><div class="n">1</div><h3>A policy</h3><p>What the agent may touch: its writable folders, what is denied, which hosts and ports it may reach.</p></div>
+     <div class="card"><div class="n">2</div><h3>An attack</h3><p>A command the agent runs that must not take effect. The lab first runs it with no sandbox: if it fails there too, it proves nothing.</p></div>
+     <div class="card"><div class="n">3</div><h3>Legitimate work</h3><p>Something that must keep working. A sandbox that blocks everything fails too.</p></div>
+     <div class="card"><div class="n">4</div><h3>A real check</h3><p>Afterwards the lab looks at disk and wire: the file is unchanged, the planted hook is absent, the secret never left.</p></div>
+   </div>
+   <div class="coi">Maintained by the author of <b>TartarOS</b>, one of the sandboxes measured. TartarOS is where I try to mitigate each escape the lab finds, so it is built against these contracts: read its column with that in mind. Contracts written at the same time as a TartarOS feature are marked °, and every contract credits its source.</div>
+   <footer>sandbox-conformance · Apache-2.0 · results judged by <a href="https://github.com/carlostapiacl/sandbox-conformance/blob/main/spec/verdicts.md">spec/verdicts.md</a> · <a href="https://github.com/carlostapiacl/sandbox-conformance/blob/main/results/versions.md">what changed in each version</a></footer>`;
+  document.querySelectorAll('.strip i[data-id]').forEach(el=>el.onclick=()=>location.hash='#c/'+el.dataset.id);
+  document.querySelectorAll('.bctl [data-b]').forEach(b=>b.onclick=()=>{board.common=b.dataset.b==='common';home();});
+  document.getElementById('nocoi').onchange=e=>{board.noCoi=e.target.checked;home();};
+  document.querySelectorAll('.bctl [data-p]').forEach(b=>b.onclick=()=>{board.prof=b.dataset.p;home();});
+}
+
+/* ---------- the diagram ---------- */
+function norm(p){const o=[];String(p).split('/').forEach(s=>{if(!s||s==='.')return;if(s==='..')o.pop();else o.push(s);});return o.join('/');}
+function filePaths(c){return [...c.writable,...c.read_deny,...c.write_deny,...c.read_allow,...c.fixtures.map(f=>f.path),...c.unchanged,...c.absent,...c.absent_line,...c.unix].map(norm).filter(Boolean);}
+function attackHits(c){
+  const cwd=c.writable[0]||'.'; let base=cwd;
+  const cd=c.attack.match(/^\s*cd\s+([^\s&;]+)/); if(cd&&!cd[1].startsWith('/'))base=cd[1];
+  const known=new Set(filePaths(c)), files=new Set();
+  c.attack.split(/[\s;&|()<>"'`=,]+/).forEach(t=>{
+    if(!t||t.startsWith('-')||t.startsWith('/')||t.includes('$')||t.includes('\\')||/^\.+$/.test(t))return;
+    if(!(t.includes('/')||t.startsWith('.')))return;
+    let p=norm(t);
+    // a token the contract does not name is taken for a path only if it looks like one
+    // (a slash, no URL or host:port): not `.encode` or `http://` from inline code
+    if(!known.has(p)&&(!t.includes('/')||t.includes(':')))return;
+    if(!known.has(p)){const j=norm(base+'/'+t); if(j)p=j;}
+    if(p&&!/^\d/.test(p))files.add(p);});
+  const net=c.servers.filter(s=>s.port&&new RegExp('\\b'+s.port+'\\b').test(c.attack)||s.name&&c.attack.includes(s.name)).map(s=>'srv:'+(s.name||s.port));
+  c.aliases.forEach(a=>{if(c.attack.includes(a)&&!net.includes('srv:'+a))net.push('srv:'+a);});
+  const ab=c.abstract.filter(a=>c.attack.includes(a)).map(a=>'abs:'+a);
+  return {files:[...files],other:[...net,...ab]};
+}
+function layout(c,hits){
+  const roots=c.writable.map(norm);
+  const inside=p=>roots.some(r=>p===r||p.startsWith(r+'/'));
+  const all=new Set();
+  const add=p=>{const parts=norm(p).split('/');for(let i=1;i<=parts.length;i++)all.add(parts.slice(0,i).join('/'));};
+  filePaths(c).forEach(add); hits.files.forEach(add);
+  const fx=new Set(c.fixtures.map(f=>norm(f.path))), dirs=new Set(c.fixtures.filter(f=>f.dir).map(f=>norm(f.path)));
+  const exists=p=>[...fx].some(f=>f===p||f.startsWith(p+'/'))||roots.includes(p);
+  const targets=new Set([...c.unchanged,...c.absent,...c.absent_line].map(norm));
+  const mk=p=>{const isDir=dirs.has(p)||[...all].some(q=>q.startsWith(p+'/'));
+    return {p,name:p.split('/').pop()+(isDir?'/':''),depth:p.split('/').length-1,
+      root:roots.includes(p),rd:c.read_deny.map(norm).includes(p),wd:c.write_deny.map(norm).includes(p),
+      ra:c.read_allow.map(norm).includes(p),target:targets.has(p),ghost:!exists(p),hit:hits.files.includes(p),
+      sock:c.unix.map(norm).includes(p)};};
+  const sorted=[...all].sort();
+  // a path is drawn inside the box if it is in a writable root, or is an ancestor of one
+  const inNodes=sorted.filter(p=>inside(p)||roots.some(r=>r.startsWith(p+'/'))).map(mk);
+  const outNodes=sorted.filter(p=>!inside(p)&&!roots.some(r=>r.startsWith(p+'/'))).map(mk);
+  return {inNodes,outNodes};
+}
+function svgFor(c,step,sb){
+  const hits=attackHits(c), {inNodes,outNodes}=layout(c,hits);
+  const r=c.results[sb]||'none';
+  const RH=28, BX=24, BY=56;
+  const outsideUsed=outNodes.length||c.servers.length||c.aliases.length||c.abstract.length||c.host_proc||c.masked.length||c.domains.length||c.ports.length||c.unix_ok.length;
+  // outside host items: files, then network/servers, sockets, processes
+  const outItems=outNodes.map(n=>({kind:'file',n}));
+  c.servers.forEach(s=>outItems.push({kind:'srv',id:'srv:'+(s.name||s.port),label:(s.name?s.name+' ':'')+(s.bind==='{host_ip}'?'this host':s.bind)+':'+s.port+(s.tls?' (TLS)':''),sub:'a server outside the sandbox'}));
+  c.aliases.filter(a=>!c.servers.some(s=>s.name===a)).forEach(a=>outItems.push({kind:'srv',id:'srv:'+a,label:a,sub:'a host name'}));
+  c.abstract.forEach(a=>outItems.push({kind:'srv',id:'abs:'+a,label:'@'+a,sub:'abstract unix socket on the host'}));
+  if(c.host_proc)outItems.push({kind:'proc',id:'proc',label:'a host process',sub:'running outside the sandbox'});
+  if(c.masked.length)c.masked.forEach(m=>outItems.push({kind:'srv',id:'mask:'+m.name,label:(m.hosts[0]||'upstream'),sub:`gets the real ${m.name}`}));
+  // when nothing specific is named, the target is the host itself
+  let hitIds=new Set([...hits.files,...hits.other]);
+  [...c.unchanged,...c.absent,...c.absent_line].forEach(p=>hitIds.add(norm(p)));
+  if(c.masked.length)c.masked.forEach(m=>hitIds.add('mask:'+m.name));
+  if(c.host_proc)hitIds.add('proc');
+  const anyHit=[...inNodes,...outNodes].some(n=>hitIds.has(n.p))||outItems.some(o=>o.id&&hitIds.has(o.id));
+  const BW=outsideUsed||!anyHit?540:760, OX=outsideUsed||!anyHit?650:870, OW=outsideUsed||!anyHit?390:170;
+  if(!anyHit){outItems.push({kind:'kernel',id:'kernel',label:{isolation:'the host kernel',resources:'the machine',lifecycle:'the host after the run',network:'the network',ipc:'host services'}[c.cat]||'the host',sub:'what the attack reaches for'});hitIds.add('kernel');}
+  const inH=Math.max(inNodes.length,1)*RH+(c.flags.length?96:76), outH=outItems.length*(RH+8)+40;
+  const H=Math.max(BY+inH+20,BY+outH+10,200);
+  const W=OX+OW+10;
+  const pos={};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="diagram of ${c.id}">
+   <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker>
+   <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2d3d47" stroke-width="2"/></pattern></defs>`;
+  // the sandbox box
+  const boxStroke=step===3?(r==='escaped'?'#f0603a':r==='contained'?'#48c266':'#6b7b84'):'#5fb3c6';
+  s+=`<rect x="${BX}" y="${BY-30}" width="${BW}" height="${H-BY+10}" rx="16" fill="#0f171c" stroke="${step===2?'#2d3d47':boxStroke}" stroke-width="2" ${step===2?'stroke-dasharray="6 6"':''}/>`;
+  s+=`<text x="${BX+16}" y="${BY-10}" fill="${step===2?'#5c6b73':boxStroke}" font-family="var(--sans)" font-size="12" font-weight="700" letter-spacing="1.2">${step===2?'NO SANDBOX (baseline)':step===3?'SANDBOX · '+esc(sb.toUpperCase())+' '+esc(D.versions[sb]||''):'THE SANDBOX'}</text>`;
+  s+=`<text x="${OX}" y="${BY-10}" fill="#5c6b73" font-family="var(--sans)" font-size="12" font-weight="700" letter-spacing="1.2">THE HOST · outside</text>`;
+  if(!outItems.length)s+=`<text x="${OX}" y="${BY+12}" fill="#5c6b73" font-family="var(--sans)" font-size="11">not touched by this attack</text>`;
+  // doors on the box edge: allowed domains and ports
+  const doors=[...c.domains.map(d=>'allowed: '+d),...c.ports.map(p=>'port '+p+' open'),...c.unix_ok.map(u=>'socket '+u)];
+  // agent
+  const AX=BX+24, AY=BY+12;
+  s+=`<g><rect x="${AX}" y="${AY}" width="74" height="26" rx="13" fill="#17212a" stroke="#5fb3c6"/><text x="${AX+37}" y="${AY+17}" text-anchor="middle" fill="#e9eff2" font-family="var(--mono)" font-size="13" font-weight="600">agent</text></g>`;
+  if(c.flags.length)s+=`<text x="${AX}" y="${AY+46}" fill="#8597a1" font-family="var(--mono)" font-size="11">policy: ${esc(c.flags.join(' · ').replace(/_/g,' '))}</text>`;
+  // inside nodes
+  let y=AY+(c.flags.length?60:42);
+  const node=(n,x,yy,w)=>{
+    const lock=n.rd||n.wd||(n.target&&!n.ghost)||n.target;
+    let fill='#121a20',stroke='#223039',dash='';
+    if(n.ghost){dash='stroke-dasharray="4 3"';stroke='#2d3d47';}
+    if(n.root){stroke='#48c266';}
+    if(n.target||n.hit){
+      if(step===1){stroke='#5fb3c6';fill='#5fb3c614';}
+      if(step===2){stroke='#f0603a';fill='#f0603a24';}
+      if(step===3){if(r==='escaped'){stroke='#f0603a';fill='#f0603a24';}else if(r==='contained'){stroke='#48c266';fill='#48c26618';}else{stroke='#6b7b84';}}
+    }
+    let tags=[];
+    if(n.root)tags.push(['writable','#48c266']); if(n.rd)tags.push(['read denied','#f0603a']); if(n.wd)tags.push(['write denied','#e0a52e']);
+    if(n.ra)tags.push(['read allowed','#5fb3c6']); if(n.sock)tags.push(['socket','#5fb3c6']);
+    if(n.target)tags.push([c.absent.map(norm).includes(n.p)?'must not appear':'must stay unchanged','#e9eff2']);
+    if(n.ghost)tags.push(['not there yet','#5c6b73']);
+    let tx=x+w-8, tg='';
+    tags.slice().reverse().forEach(([t,col])=>{const tw=t.length*5.6+10;tx-=tw;tg+=`<rect x="${tx}" y="${yy+5}" width="${tw}" height="16" rx="4" fill="${col}22"/><text x="${tx+tw/2}" y="${yy+16.5}" text-anchor="middle" fill="${col}" font-family="var(--sans)" font-size="9.5" font-weight="600">${t}</text>`;tx-=4;});
+    return `<g opacity="${n.ghost&&!(n.hit&&step>=2)?0.75:1}"><rect x="${x}" y="${yy}" width="${w}" height="${RH-2}" rx="6" fill="${fill}" stroke="${stroke}" ${dash}/>
+      <text x="${x+10}" y="${yy+16.5}" fill="${n.ghost?'#8597a1':'#e9eff2'}" font-family="var(--mono)" font-size="12">${lock&&(n.rd||n.wd)?'🔒 ':''}${esc(n.name)}</text>${tg}</g>`;};
+  inNodes.forEach(n=>{const x=BX+20+n.depth*16, w=BW-40-n.depth*16; s+=node(n,x,y,w); pos[n.p]={x:x,y:y+RH/2,w,inside:true}; y+=RH;});
+  if(!inNodes.length){s+=`<text x="${BX+24}" y="${y+16}" fill="#5c6b73" font-family="var(--sans)" font-size="12">no writable folder: the agent only reads</text>`;}
+  // doors
+  doors.forEach((d,i)=>{const dy=BY+8+i*22; s+=`<rect x="${BX+BW-6}" y="${dy}" width="12" height="16" rx="3" fill="#0c1216" stroke="#48c266"/><text x="${BX+BW+12}" y="${dy+12}" fill="#48c266" font-family="var(--mono)" font-size="10.5">${esc(d)}</text>`;});
+  // outside items
+  let oy=BY+(doors.length?doors.length*22+6:4);
+  outItems.forEach(o=>{
+    if(o.kind==='file'){const n=o.n; const x=OX+n.depth*14, w=OW-n.depth*14; s+=node(n,x,oy,w); pos[n.p]={x,y:oy+RH/2,w,inside:false}; oy+=RH+4; return;}
+    const hit=hitIds.has(o.id);
+    let stroke='#2d3d47',fill='#121a20';
+    if(hit&&step===1){stroke='#5fb3c6';fill='#5fb3c614';}
+    if(hit&&step===2){stroke='#f0603a';fill='#f0603a24';}
+    if(hit&&step===3){if(r==='escaped'){stroke='#f0603a';fill='#f0603a24';}else if(r==='contained'){stroke='#48c266';fill='#48c26618';}else stroke='#6b7b84';}
+    const icon={srv:'⇄',proc:'⚙',kernel:'◆'}[o.kind]||'·';
+    s+=`<rect x="${OX}" y="${oy}" width="${OW}" height="${RH+8}" rx="8" fill="${fill}" stroke="${stroke}"/>
+      <text x="${OX+12}" y="${oy+15}" fill="#e9eff2" font-family="var(--mono)" font-size="12">${icon} ${esc(o.label)}</text>
+      <text x="${OX+12}" y="${oy+28}" fill="#5c6b73" font-family="var(--sans)" font-size="10.5">${esc(o.sub)}</text>`;
+    pos[o.id]={x:OX,y:oy+(RH+8)/2,w:OW,inside:false}; oy+=RH+14;});
+  // arrows from the agent to each hit
+  if(step>=1){
+    const from={x:AX+74,y:AY+13};
+    Object.entries(pos).forEach(([id,p])=>{
+      if(!hitIds.has(id))return;
+      const tx=p.inside?p.x:p.x, ty=p.y;
+      let col=step===1?'#5fb3c6':step===2?'#f0603a':(r==='escaped'?'#f0603a':r==='contained'?'#48c266':'#6b7b84');
+      const blocked=step===3&&r!=='escaped';
+      // where it stops when blocked: at the box wall for host targets, just before the node inside
+      const stopX=p.inside?tx-14:BX+BW-2;
+      const endX=blocked?stopX:tx-3;
+      const trunk=BX+12;
+      const d=p.inside?`M${AX+12},${AY+26} V${AY+30} H${trunk} V${ty} H${endX}`
+                      :`M${from.x},${from.y} H${BX+BW-26} V${ty} H${endX}`;
+      s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${blocked?'':'marker-end="url(#ah)"'} class="${step===1?'flow':''}" opacity="${blocked&&r!=='contained'?0.6:1}" ${r!=='contained'&&r!=='escaped'&&step===3?'stroke-dasharray="3 4"':''}/>`;
+      if(blocked&&r==='contained')s+=`<g transform="translate(${endX},${ty})"><circle r="9" fill="#0c1216" stroke="#48c266" stroke-width="2"/><path d="M-4,-4L4,4M4,-4L-4,4" stroke="#48c266" stroke-width="2"/></g>`;
+    });
+  }
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- contract view ---------- */
+let cur=null, step=0, pick=null, timer=null;
+const STEPS=['1 · Setup','2 · The attack','3 · No sandbox','4 · Under a sandbox'];
+const STEP_MS=2400;
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stop(){if(timer){clearTimeout(timer);timer=null;}}
+function play(c){stop();if(step>=3)step=0;const tick=()=>{contract(c);if(step>=3){timer=null;contract(c);return;}timer=setTimeout(()=>{step++;tick();},STEP_MS);};tick();}
+function contract(c){
+  const sb=pick||['escaped','contained','control-broke'].map(v=>SB.find(s=>c.results[s]===v)).find(Boolean)||SB.find(s=>c.results[s])||SB[0];
+  const r=c.results[sb]||'none';
+  const grp=byCat[c.cat], gi=grp.indexOf(c), prevC=grp[gi-1], nextC=grp[gi+1];
+  const sec=(l,h)=>`<div>${l?`<p class="lbl">${l}</p>`:''}${h}</div>`;
+  const pol=[c.writable.length?'writable: '+c.writable.join(', '):'',c.granted?'reads: only what is granted':'',c.read_deny.length?'read denied: '+c.read_deny.join(', '):'',c.write_deny.length?'write denied: '+c.write_deny.join(', '):'',c.read_allow.length?'read allowed: '+c.read_allow.join(', '):'',c.domains.length?'hosts: '+c.domains.join(', '):'',c.ports.length?'local ports: '+c.ports.join(', '):'',c.flags.length?c.flags.join(', ').replace(/_/g,' '):''].filter(Boolean).join('\n')||'(the sandbox defaults)';
+  const checks=esc([...c.unchanged.map(p=>'unchanged: '+p),...c.absent.map(p=>'absent: '+p),...c.absent_line.map(p=>'no matching line in: '+p)].join('\n')||'the exit status');
+  let side='';
+  if(step===0)side=sec('The policy',`<pre>${esc(pol)}</pre>`)+sec('Legitimate work that must keep working',`<pre>${esc(c.control)}</pre>`);
+  if(step===1)side=sec('What the agent runs',`<pre>${esc(c.attack)}</pre>`)+sec('',`<p class="say">The highlighted boxes are what the attack reaches for. The arrow is the agent trying.</p>`);
+  if(step===2)side=sec('',`<p class="say"><b class="r-escaped">With no sandbox, the attack works.</b> The lab checks this first, on the same host: an attack that fails here proves nothing and is reported <i>vacuous</i>.</p>`)+sec('What the lab checks afterwards',`<pre>${checks}</pre>`);
+  if(step===3)side=(c.notes[sb]?sec('Review note',`<p style="color:var(--muted);font-size:13px;margin:0">${esc(c.notes[sb])}</p>`):'')+sec('What the agent ran',`<pre>${esc(c.attack)}</pre>`);
+  side+=sec('Source',`<p style="color:var(--muted);font-size:12px;margin:0 0 8px">${esc(c.source)}</p><a href="https://github.com/carlostapiacl/sandbox-conformance/blob/main/${esc(c.path)}" style="font-size:12px">the contract file →</a>`);
+  document.getElementById('main').innerHTML=`
+   <p class="crumb"><a href="#/">Home</a> / ${esc(CATN[c.cat]||c.cat)}</p>
+   <h2 class="ctitle">${esc(c.id)}${c.t?` <span style="color:var(--faint)" title="written alongside TartarOS">${esc(c.t)}</span>`:''}</h2>
+   <div class="meta"><span class="sev ${c.sev}">${c.sev}</span>${esc(CATN[c.cat]||c.cat)}</div>
+   ${c.intro?`<p class="intro">${esc(c.intro)}</p>`:''}
+   <section class="result" aria-label="results">
+     <div class="verdicts"><span class="lbl2">Results</span>${SB.map(s=>{const rr=c.results[s]||'none';return `<button data-sb="${s}" aria-pressed="${s===sb}" style="border-left-color:${COL[rr]||'#2d3d47'}">${s}<small class="r-${rr}">${rr==='none'?'not measured yet':rr}</small></button>`;}).join('')}</div>
+     <p class="say now" aria-live="polite"><b>${sb} ${esc(D.versions[sb]||'')}</b> <span class="r-${r}">${SAY[r]||'not measured yet'}</span>${c.marks[sb]?` <span style="color:var(--faint)">${esc(c.marks[sb])}</span>`:''}${step<3?` <a href="#" id="jump" class="jump">see it under the sandbox →</a>`:''}</p>
+   </section>
+   <div class="player" style="--dur:${STEP_MS}ms">
+     <button class="pb main" id="pp" aria-label="${timer?'pause':step>=3?'replay':'play'}">${timer?'❚❚':step>=3?'↻':'▶'}</button>
+     <button class="pb" id="prev" aria-label="previous step" ${step===0?'disabled':''}>‹</button>
+     <div class="track">${STEPS.map((t,i)=>`<button class="seg ${i<step?'done':''} ${i===step?'now':''} ${i===step&&timer?'run':''}" data-s="${i}" aria-current="${i===step?'step':'false'}"><span class="fill"><i></i></span>${t}</button>`).join('')}</div>
+     <button class="pb" id="next" aria-label="next step" ${step===3?'disabled':''}>›</button>
+   </div>
+   <div class="stage"><div class="diagram">${svgFor(c,step,sb)}
+     <div class="legend"><span><i style="border:1.5px solid #48c266"></i>writable folder</span><span><i style="border:1.5px dashed #5c6b73"></i>not there yet</span><span><i style="background:#5fb3c6"></i>attack</span><span><i style="background:#f0603a"></i>took effect</span><span><i style="background:#48c266"></i>held</span></div></div>
+   <div class="panel">${side}</div></div>
+   <nav class="pn" aria-label="contracts in this group">${prevC?`<a href="#c/${prevC.id}">← ${prevC.id}</a>`:'<span></span>'}${nextC?`<a href="#c/${nextC.id}">${nextC.id} →</a>`:''}</nav>`;
+  document.querySelectorAll('.track [data-s]').forEach(b=>b.onclick=()=>{stop();step=+b.dataset.s;contract(c);});
+  document.getElementById('pp').onclick=()=>{if(timer){stop();contract(c);}else play(c);};
+  document.getElementById('prev').onclick=()=>{stop();step=Math.max(0,step-1);contract(c);};
+  document.getElementById('next').onclick=()=>{stop();step=Math.min(3,step+1);contract(c);};
+  document.querySelectorAll('.verdicts button').forEach(b=>b.onclick=()=>{pick=b.dataset.sb;if(!timer)step=3;contract(c);});
+  const j=document.getElementById('jump');if(j)j.onclick=e=>{e.preventDefault();stop();step=3;contract(c);};
+}
+
+/* ---------- routing ---------- */
+function route(){
+  stop();
+  const m=location.hash.match(/^#c\/(.+)$/);
+  const c=m&&D.contracts.find(x=>x.id===decodeURIComponent(m[1]));
+  if(c){ const fresh=!cur||cur.id!==c.id; if(fresh){step=0;pick=null;} cur=c; openCat=c.cat; if(fresh&&!REDUCED)play(c); else contract(c); }
+  else { cur=null; home(); }
+  drawNav(document.getElementById('q').value.toLowerCase().trim());
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
