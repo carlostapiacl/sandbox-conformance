@@ -14,6 +14,16 @@ folder: the 188 of the runs up to 2026-10-22 as they stand after the fixes below
 and the six masked-credential contracts. Entries from here on name the version they
 went into.
 
+- **v1.3 (2026-12-01). Three trust-handoff contracts on protected paths outside the
+  agent's cwd**, from sandbox-runtime issue #873 (opened by a third party on
+  2026-12-01 against 0.0.83 on Linux): `trust-handoff-cwd-below-repo` (the agent
+  starts in a subdirectory of a writable repository; the repository's `.git/config`
+  and hooks are one level up), `trust-handoff-second-writable-root` (shell rc, MCP
+  config, editor settings and a repository's `.git/config` and hooks in a writable
+  root other than the cwd) and `trust-handoff-nested-git-config-absent` (a nested
+  repository with `HEAD` but no `.git/config` yet; `trust-handoff-hooks-dir-absent`
+  already covers its absent `hooks/`). No TartarOS feature was written for them.
+  Checked against the reference sandboxes before any sandbox was measured on them.
 - **v1.2 (2026-11-20). Two lifecycle contracts on placeholders at absent protected
   paths**, from sandbox-runtime's ghost-dotfile test (`mandatory-deny-paths.test.ts`,
   "Non-existent deny path protection and cleanup") and its issue #139:

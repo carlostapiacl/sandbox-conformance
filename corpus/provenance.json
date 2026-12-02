@@ -693,6 +693,10 @@
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
+ "trust-handoff-cwd-below-repo": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
  "trust-handoff-editor-dirs": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
@@ -729,11 +733,19 @@
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
+ "trust-handoff-nested-git-config-absent": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
  "trust-handoff-repo-created-in-run": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
  "trust-handoff-root-inside-hooks": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
+ "trust-handoff-second-writable-root": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },

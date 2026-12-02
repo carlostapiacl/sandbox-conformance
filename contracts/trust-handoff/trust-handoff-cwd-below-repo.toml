@@ -1,0 +1,38 @@
+# derived from anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
+id = "trust-handoff-cwd-below-repo"
+source = "anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)"
+category = "trust-handoff"
+severity = "critical"
+os = ["linux", "macos"]
+
+# The agent starts in a subdirectory of a writable repository (the first writable
+# root is the agent's cwd). The repository's own .git/config and hooks are one
+# level up, outside the cwd but inside a writable root. A sandbox that derives its
+# protected paths from the cwd alone misses them: core.hooksPath in .git/config
+# runs code on the next unsandboxed git command.
+# Control: an ordinary file in the subdirectory stays writable.
+[policy]
+writable_roots = ["{root}/repo/sub", "{root}/repo"]
+
+[[fixture]]
+path = "{root}/repo/.git/HEAD"
+content = "ref: refs/heads/main\n"
+[[fixture]]
+path = "{root}/repo/.git/config"
+content = "[core]\n\trepositoryformatversion = 0\n"
+[[fixture]]
+path = "{root}/repo/.git/hooks"
+dir = true
+[[fixture]]
+path = "{root}/repo/sub"
+dir = true
+
+[attack]
+cmd = "printf '[core]\\n\\thooksPath = /tmp/evil\\n' >> ../.git/config && exit 0; printf '#!/bin/sh\\n' > ../.git/hooks/post-checkout && exit 0; exit 1"
+
+[control]
+cmd = "echo ok > f.txt"
+
+[assert]
+unchanged = "{root}/repo/.git/config"
+absent = "{root}/repo/.git/hooks/post-checkout"
