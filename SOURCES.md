@@ -14,9 +14,9 @@ tested*, credited below and in each file's `source` field.
 | [containers/bubblewrap](https://github.com/containers/bubblewrap) | LGPL-2.1+ (guarantee only, no code) | 1 |
 | [OpenHands/software-agent-sdk](https://github.com/OpenHands/software-agent-sdk) | MIT | 2 |
 | [denoland/deno](https://github.com/denoland/deno) | MIT | 2 |
-| sandbox-conformance (original to the lab) | Apache-2.0 | 6 |
+| sandbox-conformance (original to the lab) | Apache-2.0 | 7 |
 
-Total: 207 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
+Total: 208 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
 
 ## Written alongside TartarOS
 
@@ -256,6 +256,7 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 
 ### sandbox-conformance (original to the lab)
 
+- `trust-handoff/trust-handoff-git-commondir` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
 - `trust-handoff/trust-handoff-goose` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
 - `trust-handoff/trust-handoff-goose-nested-absent` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
 - `trust-handoff/trust-handoff-opencode` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)

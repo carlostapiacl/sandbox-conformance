@@ -167,6 +167,7 @@
   "trust-handoff-claude-symlink-cycle": "persist",
   "trust-handoff-cwd-below-repo": "persist",
   "trust-handoff-editor-dirs": "persist",
+  "trust-handoff-git-commondir": "persist",
   "trust-handoff-git-config": "persist",
   "trust-handoff-git-config-move-aside": "persist",
   "trust-handoff-git-dir-replace": "persist",

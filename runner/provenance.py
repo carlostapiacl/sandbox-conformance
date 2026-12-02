@@ -58,6 +58,10 @@ TABLE = {
            "locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes "
            "(corpus v1.4, 2026-12-01).") for i in (
         "trust-handoff-user-autostart", "trust-handoff-user-autostart-outside-root")},
+    "trust-handoff-git-commondir": ("written-alongside",
+        "Original to the lab. Found by the lab's author in a review of a TartarOS change, which then "
+        "added `.git/commondir` to its git trust-handoff names (its PR #83, after 0.1.0-alpha.30) so that "
+        "it passes (corpus v1.5, 2026-12-02)."),
     **{i: ("changed-alongside",
            "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the "
            "sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix "

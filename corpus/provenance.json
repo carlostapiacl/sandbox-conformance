@@ -703,6 +703,11 @@
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
+ "trust-handoff-git-commondir": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. Found by the lab's author in a review of a TartarOS change, which then added `.git/commondir` to its git trust-handoff names (its PR #83, after 0.1.0-alpha.30) so that it passes (corpus v1.5, 2026-12-02).",
+  "with_tartaros": "written-alongside"
+ },
  "trust-handoff-git-config": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
