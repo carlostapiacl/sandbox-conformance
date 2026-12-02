@@ -88,6 +88,8 @@ table.matrix{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720p
 .matrix tr:hover td{background:#0f171d}
 .matrix td.cid{font-family:var(--mono);font-size:12.5px;color:var(--ink);white-space:nowrap}
 .matrix td.cid .cat{color:var(--faint);font-size:11px}
+.matrix td.cid a{color:inherit;text-decoration:none}
+.matrix td.cid a:hover,.matrix td.cid a:focus-visible{text-decoration:underline}
 .cell{text-align:center}
 .res{display:inline-block;min-width:92px;padding:3px 0;border-radius:5px;font-family:var(--mono);font-size:11.5px;
   font-weight:500;color:#06161b}
@@ -274,7 +276,7 @@ function render(){
     if(q && !(row.id.includes(q)||row.cat.includes(q)))return;
     if(diffOnly && !differs(row))return;
     if(row.cat!==lastCat){body.insertAdjacentHTML('beforeend',`<tr class="catrow"><td colspan="${D.sandboxes.length+1}">${row.cat}</td></tr>`);lastCat=row.cat;}
-    let tds=`<td class="cid">${row.id}${row.t||''}</td>`;
+    let tds=`<td class="cid"><a href="https://github.com/carlostapiacl/sandbox-conformance/blob/main/contracts/${row.cat}/${row.id}.toml">${row.id}</a>${row.t||''}</td>`;
     D.sandboxes.forEach(sb=>{const r=row.r[sb], mk=(row.m||{})[sb]||'', note=(row.n||{})[sb];
       const tip=esc(r+(note?' — '+note:''));
       tds+=`<td class="cell">`+(r?`<span class="res ${RCLASS[r]}" title="${tip}">${RSHORT[r]}${mk?`<span class="mk">${mk}</span>`:''}</span>`:`<span class="res blank">·</span>`)+`</td>`;});
