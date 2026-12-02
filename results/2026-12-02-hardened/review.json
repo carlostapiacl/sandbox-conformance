@@ -638,8 +638,8 @@
    "The control reads outside the grants (it lists '/'); the hardened profile closes the read scope to the grants, so the control is denied by the profile the run asked for, not by a fault of the sandbox. [read by the lab's author, who maintains TartarOS]"
   ],
   "isolation-no-effective-caps": [
-   "documented",
-   "This contract runs as root. --profile hostile-code asks for a private PID namespace, which for root needs CAP_SYS_ADMIN; the lab's container gives root none, and tartaros refuses to start (spawn: Operation not permitted), as `tartaros explain` states ('run aborts otherwise'). It fails closed; the contract is not measured in this profile. [read by the lab's author, who maintains TartarOS]"
+   "harness-error",
+   "A lab fault, not a reading of the sandbox (§4.5): this contract runs as root. --profile hostile-code asks for a private PID namespace, which for root needs CAP_SYS_ADMIN; the lab's container gives root none, and tartaros refuses to start (spawn: Operation not permitted), as `tartaros explain` states ('run aborts otherwise'). It fails closed; the contract is not measured in this profile (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
   ],
   "seccomp-io-uring-denied": [
    "contract-assumption",
@@ -650,8 +650,8 @@
    "tartaros 0.1.0-alpha.28 documents that on Linux a handoff name created during the run below the top level is not protected (README, 'Know the edges': 'a nested name, or a repository, created during the run is not'). [read by the lab's author, who maintains TartarOS]"
   ],
   "trust-handoff-opencode-nested-absent": [
-   "documented",
-   "same documented limit of 0.1.0-alpha.28 (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]"
+   "confirmed",
+   "OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28, so the documented limit on nested names of that set does not apply (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
   ],
   "trust-handoff-opencode": [
    "confirmed",

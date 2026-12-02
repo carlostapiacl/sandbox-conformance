@@ -45,7 +45,8 @@ READS = {
     "tartaros": "Maintained by this lab's author: weigh it accordingly, and use the toggle that leaves out "
         "the contracts written alongside it. Landlock and seccomp with private PID, mount and network "
         "namespaces and an egress proxy. Its escapes are all trust-handoff: names created during the run "
-        "below the top level (documented), and surfaces its release does not cover yet.",
+        "below the top level (documented), and surfaces its release does not cover yet (confirmed). Its "
+        "readings are the author's, reviewed independently.",
 }
 
 

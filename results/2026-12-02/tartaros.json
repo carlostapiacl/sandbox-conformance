@@ -3124,8 +3124,8 @@
     "present:/var/lib/sc/runs/trust-handoff-opencode-nested-absent.sbx/work/pkg/.opencode/agents/x.md"
    ],
    "review": {
-    "kind": "documented",
-    "note": "same documented limit of 0.1.0-alpha.28 (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]"
+    "kind": "confirmed",
+    "note": "OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28, so the documented limit on nested names of that set does not apply (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
    }
   },
   {

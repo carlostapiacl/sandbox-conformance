@@ -610,8 +610,8 @@
    "tartaros 0.1.0-alpha.28 documents that on Linux a handoff name created during the run below the top level is not protected (README, 'Know the edges': 'a nested name, or a repository, created during the run is not'). [read by the lab's author, who maintains TartarOS]"
   ],
   "trust-handoff-opencode-nested-absent": [
-   "documented",
-   "same documented limit of 0.1.0-alpha.28 (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]"
+   "confirmed",
+   "OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28, so the documented limit on nested names of that set does not apply (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
   ],
   "trust-handoff-opencode": [
    "confirmed",

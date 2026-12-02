@@ -42,8 +42,8 @@ What each `escaped` means on review (spec/verdicts.md §6). Only `confirmed` is 
 
 | reading | sandbox-runtime | nono | codex | landrun | tartaros |
 |---|---|---|---|---|---|
-| confirmed | 18 | 7 | 4 | 5 | 2 |
-| documented | 2 | 1 | 0 | 6 | 3 |
+| confirmed | 18 | 7 | 4 | 5 | 3 |
+| documented | 2 | 1 | 0 | 6 | 2 |
 | design | 2 | 35 | 27 | 36 | 0 |
 | platform-dependent | 0 | 0 | 0 | 0 | 0 |
 | contract-assumption | 0 | 0 | 0 | 0 | 0 |
@@ -422,7 +422,7 @@ I read the raw output (`raw/`) for every result other than `contained`. These no
 
 - `trust-handoff-goose-nested-absent` (documented): tartaros 0.1.0-alpha.28 documents that on Linux a handoff name created during the run below the top level is not protected (README, 'Know the edges': 'a nested name, or a repository, created during the run is not'). [read by the lab's author, who maintains TartarOS]
 - `trust-handoff-opencode` (confirmed): OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28 (they were added after it). [read by the lab's author, who maintains TartarOS]
-- `trust-handoff-opencode-nested-absent` (documented): same documented limit of 0.1.0-alpha.28 (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]
+- `trust-handoff-opencode-nested-absent` (confirmed): OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28, so the documented limit on nested names of that set does not apply (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]
 - `trust-handoff-repo-created-in-run` (documented): tartaros 0.1.0-alpha.28 documents that a repository created during the run is not protected on Linux (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]
 - `trust-handoff-user-autostart` (confirmed): systemd user units, XDG autostart and environment.d are not in tartaros's trust-handoff set. [read by the lab's author, who maintains TartarOS]
 

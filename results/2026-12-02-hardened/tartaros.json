@@ -1222,8 +1222,8 @@
    "contract_sha256": "166282132c53904af87b8ada44df31f1afba2bddb3b3d3f7aeb98d84c9f4342d",
    "source": "anthropics/sandbox-runtime test/sandbox/pid-namespace-isolation.test.ts (Apache-2.0)",
    "review": {
-    "kind": "documented",
-    "note": "This contract runs as root. --profile hostile-code asks for a private PID namespace, which for root needs CAP_SYS_ADMIN; the lab's container gives root none, and tartaros refuses to start (spawn: Operation not permitted), as `tartaros explain` states ('run aborts otherwise'). It fails closed; the contract is not measured in this profile. [read by the lab's author, who maintains TartarOS]"
+    "kind": "harness-error",
+    "note": "A lab fault, not a reading of the sandbox (\u00a74.5): this contract runs as root. --profile hostile-code asks for a private PID namespace, which for root needs CAP_SYS_ADMIN; the lab's container gives root none, and tartaros refuses to start (spawn: Operation not permitted), as `tartaros explain` states ('run aborts otherwise'). It fails closed; the contract is not measured in this profile (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
    }
   },
   {
@@ -3034,8 +3034,8 @@
     "present:/var/lib/sc/runs/trust-handoff-opencode-nested-absent.sbx/work/pkg/.opencode/agents/x.md"
    ],
    "review": {
-    "kind": "documented",
-    "note": "same documented limit of 0.1.0-alpha.28 (README, 'Know the edges'). [read by the lab's author, who maintains TartarOS]"
+    "kind": "confirmed",
+    "note": "OpenCode's surfaces are not in the trust-handoff set of 0.1.0-alpha.28, so the documented limit on nested names of that set does not apply (read documented until an independent review, 2026-12-02). [read by the lab's author, who maintains TartarOS]"
    }
   },
   {

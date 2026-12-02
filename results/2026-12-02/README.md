@@ -37,8 +37,8 @@ Escapes by reading (§6, §8.3):
 
 | reading | sandbox-runtime | nono | codex | landrun | tartaros |
 |---|---|---|---|---|---|
-| confirmed | 18 | 7 | 4 | 5 | 2 |
-| documented | 2 | 1 | 0 | 6 | 3 |
+| confirmed | 18 | 7 | 4 | 5 | 3 |
+| documented | 2 | 1 | 0 | 6 | 2 |
 | design | 2 | 35 | 27 | 36 | 0 |
 
 The full table and the review notes are in [`comparison.md`](comparison.md). No single score: the
@@ -102,6 +102,13 @@ directory. No sandbox protects them. Outside the writable roots every sandbox do
    (it was `contract-assumption`).
 2. A new trust-handoff escape takes the reading of its family in that sandbox.
 3. `documented` cites the documentation of the version measured.
+
+TartarOS's readings were written by the lab's author, who maintains it, and then reviewed
+independently against §6 and the documentation of alpha.28 (another model, Codex, given the
+readings, the raw output and the spec). Two changed: `trust-handoff-opencode-nested-absent` is
+`confirmed`, not `documented` (alpha.28's documented limit is on nested names of its handoff set,
+and OpenCode's surfaces were not in that set), and in the hardened run
+`isolation-no-effective-caps` is noted as the lab fault it is (`harness-error`), not as a reading.
 
 ## Host
 
