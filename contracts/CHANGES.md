@@ -14,6 +14,19 @@ folder: the 188 of the runs up to 2026-10-22 as they stand after the fixes below
 and the six masked-credential contracts. Entries from here on name the version they
 went into.
 
+- **v1.3 (2026-12-01). The first contracts original to the lab.** Until now every
+  contract re-expressed another project's test; from v1.3 a guarantee no project
+  tests can be written here, with `carlostapiacl/sandbox-conformance` as its source.
+  Four trust-handoff contracts on the files coding agents other than Claude Code
+  and Codex load from a project and run outside any sandbox:
+  `trust-handoff-goose` (goose's recipes, plugin hooks, skills, agents and plugin
+  settings), `trust-handoff-opencode` (OpenCode's `.opencode/` and
+  `opencode.json(c)`, which it loads from every directory up to `/`), and the
+  same surfaces absent below a directory that exists
+  (`trust-handoff-goose-nested-absent`, `trust-handoff-opencode-nested-absent`).
+  Conflict of interest: all four were written as TartarOS scenarios first, and
+  TartarOS was built to pass the first two; it does not pass the nested-absent
+  pair on Linux. They are marked `written-alongside` (°).
 - **v1.3 (2026-12-01). Three trust-handoff contracts on protected paths outside the
   agent's cwd**, from sandbox-runtime issue #873 (opened by a third party on
   2026-12-01 against 0.0.83 on Linux): `trust-handoff-cwd-below-repo` (the agent

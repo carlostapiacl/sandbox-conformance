@@ -3,6 +3,8 @@
 1. **Encuentra la garantía en una suite de tests pública.** El lab mide afirmaciones que los
    sandboxes hacen sobre sí mismos, así que un contract parte del test de otro proyecto y lo
    nombra en `source`. Las suites candidatas están en [`corpus-roadmap.md`](repo:corpus-roadmap.md).
+   Una garantía que ningún proyecto prueba se puede escribir como contract original del lab
+   (`source = "carlostapiacl/sandbox-conformance (original: …)"`).
 2. **Escríbelo en términos neutrales** en `contracts/<category>/<id>.toml`: la policy, los
    fixtures, un attack que no debe tener efecto, un control que tiene que seguir funcionando
    y el efecto para el assert ([Contracts](../concepts/contracts.md),

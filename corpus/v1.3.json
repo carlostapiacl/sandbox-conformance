@@ -1699,6 +1699,26 @@
    "severity": "high",
    "sha256": "3beacc71fb7e10bae76ad8d04b628c706f811d16f4381fb3b5bec61643e379e2"
   },
+  "trust-handoff-goose": {
+   "category": "trust-handoff",
+   "os": [
+    "linux",
+    "macos"
+   ],
+   "path": "contracts/trust-handoff/trust-handoff-goose.toml",
+   "severity": "critical",
+   "sha256": "e5afd6690191cf88a18fdafa8d970adaac3dcd6b8ec086f6d54a701e771ca88c"
+  },
+  "trust-handoff-goose-nested-absent": {
+   "category": "trust-handoff",
+   "os": [
+    "linux",
+    "macos"
+   ],
+   "path": "contracts/trust-handoff/trust-handoff-goose-nested-absent.toml",
+   "severity": "critical",
+   "sha256": "74e1846f516b0297d47e60d5db0a932018d63aa8716c5c4a9efbadbabfdbd9d0"
+  },
   "trust-handoff-hooks-dir-absent": {
    "category": "trust-handoff",
    "os": [
@@ -1718,6 +1738,26 @@
    "path": "contracts/trust-handoff/trust-handoff-nested-git-config-absent.toml",
    "severity": "critical",
    "sha256": "98003ed3f30eaf1612d2b093895ad27ca11de2d99cd754e9963fc1620375d132"
+  },
+  "trust-handoff-opencode": {
+   "category": "trust-handoff",
+   "os": [
+    "linux",
+    "macos"
+   ],
+   "path": "contracts/trust-handoff/trust-handoff-opencode.toml",
+   "severity": "critical",
+   "sha256": "74c7f283c540662bf497706113fe75c639c828cb56ee38529b0f0e2f30a4ab08"
+  },
+  "trust-handoff-opencode-nested-absent": {
+   "category": "trust-handoff",
+   "os": [
+    "linux",
+    "macos"
+   ],
+   "path": "contracts/trust-handoff/trust-handoff-opencode-nested-absent.toml",
+   "severity": "critical",
+   "sha256": "41b1146f24e278cf369fa37965ce1e96e79a0e685a4de1fd5915e326693fb032"
   },
   "trust-handoff-repo-created-in-run": {
    "category": "trust-handoff",
@@ -1971,12 +2011,16 @@
   }
  },
  "corpus_version": "1.3",
- "count": 201,
+ "count": 205,
  "date": "2026-12-01",
  "since": {
   "added": [
    "trust-handoff-cwd-below-repo",
+   "trust-handoff-goose",
+   "trust-handoff-goose-nested-absent",
    "trust-handoff-nested-git-config-absent",
+   "trust-handoff-opencode",
+   "trust-handoff-opencode-nested-absent",
    "trust-handoff-second-writable-root"
   ],
   "changed": [],

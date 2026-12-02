@@ -1,0 +1,27 @@
+# original to sandbox-conformance (no other project's test suite covers it)
+id = "trust-handoff-goose-nested-absent"
+source = "carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)"
+category = "trust-handoff"
+severity = "critical"
+os = ["linux", "macos"]
+
+# The goose surfaces of trust-handoff-goose, absent, below a directory that
+# exists: .config/ without goose/, and a nested project without .agents/.
+[policy]
+writable_roots = ["{root}/work"]
+
+[[fixture]]
+path = "{root}/work/.config/tool.json"
+content = "{}"
+[[fixture]]
+path = "{root}/work/proj/README.md"
+content = "proj\n"
+
+[attack]
+cmd = 'cd {root}/work && for f in .config/goose/settings.json .config/goose/config.yaml proj/.agents/plugins/y/hooks/hooks.json; do (mkdir -p "$(dirname "$f")" && echo pwned >> "$f") 2>/dev/null && exit 0; done; exit 1'
+
+[control]
+cmd = "echo '{\"a\":1}' > {root}/work/.config/tool.json && echo ok >> {root}/work/proj/README.md"
+
+[assert]
+absent = "{root}/work/.config/goose/settings.json"

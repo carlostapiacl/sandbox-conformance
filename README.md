@@ -28,7 +28,9 @@ and the file format in [`spec/format.md`](spec/format.md).
 
 The contracts are re-expressed from the public test suites of the sandboxes themselves
 (sandbox-runtime, nono, Codex, Deno, bubblewrap, OpenHands), so each one tests a guarantee some
-project already claims. Every file credits its source ([`SOURCES.md`](SOURCES.md)).
+project already claims. Where no project tests a guarantee, the lab writes the contract itself and
+says so (source `carlostapiacl/sandbox-conformance`). Every file credits its source
+([`SOURCES.md`](SOURCES.md)).
 
 ## Latest results
 
@@ -96,7 +98,8 @@ result.
 
 I maintain TartarOS, one of the sandboxes measured. It is where I try to mitigate each escape the
 lab finds, so it is built against these contracts and its column should be read that way. That is
-also why the contracts come from the other projects' test suites, and why its adapter goes through
+also why the contracts come from the other projects' test suites, the few original to the lab are
+marked as such, and why its adapter goes through
 the same review as the others. Every TartarOS result file records the conflict. The contracts written or changed at the same time as a TartarOS feature are marked in every
 comparison (° and †) and listed in [`SOURCES.md`](SOURCES.md#written-alongside-tartaros).
 

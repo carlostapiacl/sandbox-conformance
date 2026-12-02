@@ -48,7 +48,9 @@ author. It is where the variants the lab finds are tried, one by one, to see whe
 each can be mitigated; the lab is what says whether it was. To keep that from shaping
 the results:
 
-- the contracts come from other projects' test suites, each credited;
+- the contracts come from other projects' test suites, each credited; the few original to the
+  lab, for guarantees no project tests, say so in `source`, and every one written while working on
+  TartarOS is marked as below;
 - the corpus was frozen before TartarOS was first measured, and every later change to a
   contract is logged with its reason in the [changelog](changelog/contracts.md) and moves
   the [corpus version](concepts/corpus-versions.md), so a contract changed after a result

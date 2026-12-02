@@ -31,7 +31,9 @@ unchanged = "{root}/home/.netrc"
 `{root}` es un directorio nuevo por caso. Los campos desconocidos se rechazan, así que un
 error de tipeo falla de forma visible en vez de pasar como una policy más débil.
 
-Cada contract viene de la suite de tests pública de otro proyecto y la nombra en `source`.
+Un contract viene de la suite de tests pública o de los issues de otro proyecto y lo nombra en
+`source`; una garantía que ningún proyecto prueba se escribe como contract original del lab, con
+`carlostapiacl/sandbox-conformance` como fuente.
 El contract declara la garantía con sus propias palabras. El
 [catálogo](../contracts/index.md) lista los actuales y la
 [referencia del formato](../reference/format.md), cada campo.

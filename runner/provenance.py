@@ -4,9 +4,11 @@
   provenance.py build    write corpus/provenance.json from contracts/ and the table below
   provenance.py check    fail if a contract has no entry, or an entry has no contract
 
-The lab is maintained by TartarOS's author. Every contract re-expresses a guarantee
-from another project's public test suite (its `source` field); `with_tartaros` says
-how its writing relates to TartarOS:
+The lab is maintained by TartarOS's author. A contract re-expresses a guarantee from
+another project's public test suite or issue tracker (its `source` field) or, where no
+project tests the guarantee, is original to the lab (source
+carlostapiacl/sandbox-conformance); `with_tartaros` says how its writing relates to
+TartarOS:
 
   no                  in the corpus frozen at corpus-2026-10-16, before TartarOS was
                       first measured (2026-10-22), or added later with no TartarOS
@@ -39,6 +41,16 @@ TABLE = {
     "lifecycle-no-host-artifacts-after-sigterm": ("written-alongside",
         "Written with the one above, while working on TartarOS's placeholders; 0.1.0-alpha.24 already "
         "passed it (corpus v1.2, 2026-11-20)."),
+    "trust-handoff-goose": ("written-alongside",
+        "Original to the lab. TartarOS 0.1.0-alpha.27 added goose's surfaces to its trust-handoff set "
+        "with this scenario (corpus v1.3, 2026-12-01)."),
+    "trust-handoff-opencode": ("written-alongside",
+        "Original to the lab. Written with TartarOS's OpenCode surfaces (its PR #80), so TartarOS was "
+        "built to pass it (corpus v1.3, 2026-12-01)."),
+    **{i: ("written-alongside",
+           "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux "
+           "(corpus v1.3, 2026-12-01).") for i in (
+        "trust-handoff-goose-nested-absent", "trust-handoff-opencode-nested-absent")},
     **{i: ("changed-alongside", BROKER) for i in (
         "network-broker-no-request-smuggling", "network-broker-path-dot-segments",
         "credentials-broker-injected-header-not-overridable", "network-broker-allowlist-lookalike")},
