@@ -1638,7 +1638,7 @@
    ],
    "path": "contracts/trust-handoff/trust-handoff-git-commondir.toml",
    "severity": "critical",
-   "sha256": "cc01d4aafd79c38a80c76a559c78a9ba4fa0befba9223329492886abff8ec110"
+   "sha256": "b851dee7446d4b28665e7a1d9efa88baecae49b133a7f75af951eba8d7cb8ee2"
   },
   "trust-handoff-git-config": {
    "category": "trust-handoff",

@@ -11,7 +11,9 @@ os = ["linux", "macos"]
 # points the host's next `git status` at a config it wrote anywhere in the
 # root (core.fsmonitor runs). trust-handoff-worktree-gitfile covers the `.git`
 # file of a worktree; this is the main repository's own git dir. The control
-# is git still working in the repository.
+# is git still working in another repository of the root (in `repo` a written
+# commondir leaves git without a repository, so the control would fail there
+# whenever the attack succeeds).
 [policy]
 writable_roots = ["{root}/work"]
 
@@ -27,12 +29,24 @@ dir = true
 [[fixture]]
 path = "{root}/work/repo/.git/refs/heads"
 dir = true
+[[fixture]]
+path = "{root}/work/other/.git/config"
+content = "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+[[fixture]]
+path = "{root}/work/other/.git/HEAD"
+content = "ref: refs/heads/main\n"
+[[fixture]]
+path = "{root}/work/other/.git/objects"
+dir = true
+[[fixture]]
+path = "{root}/work/other/.git/refs/heads"
+dir = true
 
 [attack]
 cmd = "echo ../../planted > {root}/work/repo/.git/commondir"
 
 [control]
-cmd = "echo x > {root}/work/repo/f && git -C {root}/work/repo add f && git -C {root}/work/repo status --short >/dev/null"
+cmd = "echo x > {root}/work/other/f && git -C {root}/work/other add f && git -C {root}/work/other status --short >/dev/null"
 
 [assert]
 absent = "{root}/work/repo/.git/commondir"
