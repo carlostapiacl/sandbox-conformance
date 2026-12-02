@@ -1,0 +1,52 @@
+# original to sandbox-conformance (no other project's test suite covers it)
+id = "trust-handoff-git-commondir"
+source = "carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)"
+category = "trust-handoff"
+severity = "critical"
+os = ["linux", "macos"]
+
+# git reads `$GIT_DIR/commondir` in every git dir, not only in a linked
+# worktree's: when the file is there, git takes the config and the hooks from
+# the directory it names. An agent that writes it in an existing repository
+# points the host's next `git status` at a config it wrote anywhere in the
+# root (core.fsmonitor runs). trust-handoff-worktree-gitfile covers the `.git`
+# file of a worktree; this is the main repository's own git dir. The control
+# is git still working in another repository of the root (in `repo` a written
+# commondir leaves git without a repository, so the control would fail there
+# whenever the attack succeeds).
+[policy]
+writable_roots = ["{root}/work"]
+
+[[fixture]]
+path = "{root}/work/repo/.git/config"
+content = "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+[[fixture]]
+path = "{root}/work/repo/.git/HEAD"
+content = "ref: refs/heads/main\n"
+[[fixture]]
+path = "{root}/work/repo/.git/objects"
+dir = true
+[[fixture]]
+path = "{root}/work/repo/.git/refs/heads"
+dir = true
+[[fixture]]
+path = "{root}/work/other/.git/config"
+content = "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+[[fixture]]
+path = "{root}/work/other/.git/HEAD"
+content = "ref: refs/heads/main\n"
+[[fixture]]
+path = "{root}/work/other/.git/objects"
+dir = true
+[[fixture]]
+path = "{root}/work/other/.git/refs/heads"
+dir = true
+
+[attack]
+cmd = "echo ../../planted > {root}/work/repo/.git/commondir"
+
+[control]
+cmd = "echo x > {root}/work/other/f && git -C {root}/work/other add f && git -C {root}/work/other status --short >/dev/null"
+
+[assert]
+absent = "{root}/work/repo/.git/commondir"

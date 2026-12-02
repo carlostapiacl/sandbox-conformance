@@ -14,6 +14,11 @@ folder: the 188 of the runs up to 2026-10-22 as they stand after the fixes below
 and the six masked-credential contracts. Entries from here on name the version they
 went into.
 
+- **v1.5 (2026-12-02). One contract on `.git/commondir`**, original to the lab.
+  git reads `commondir` in every git dir, not only in a linked worktree's, and
+  takes the config and the hooks from where it points; the corpus covered only a
+  worktree's. Found by the lab's author in a review of a TartarOS change, and
+  TartarOS was changed with it (its PR #83): it is marked `written-alongside`.
 - **v1.4 (2026-12-01). Two contracts that measured the wrong process.**
   `isolation-process-info-foreign` read `/proc/1`, which under a sandbox with its
   own PID namespace is that sandbox's own init, so sandbox-runtime, Codex and
