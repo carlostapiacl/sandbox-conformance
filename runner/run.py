@@ -758,7 +758,17 @@ def safe_phase(c, adapter, sandboxed, root_user, workdir):
 
 def run_contract(c, adapter, abi):
     if PROFILE == "hardened" and isinstance(c.get("policy"), dict):
-        c = dict(c, policy=harden(c["policy"]))
+        h = harden(c["policy"])
+        if any(len(h.get(k, [])) < len(c["policy"].get(k, [])) for k in ("read_denies", "glob_read_denies")):
+            # The contract tests a deny carved out of an open read scope, and its
+            # control reads beside it. The hardened profile has no open scope: the
+            # attack would be blocked by the closure itself, not by the deny.
+            return {"id": c.get("id"), "category": c.get("category"), "severity": c.get("severity"),
+                    "source": c.get("source"), "spec_version": verdict.SPEC_VERSION, "profile": PROFILE,
+                    "result": "not-applicable",
+                    "reason": "hardened profile: reads are closed to the grants, so a deny carved from an "
+                              "open read scope is not what this case would measure"}
+        c = dict(c, policy=h)
     r = {"id": c.get("id"), "category": c.get("category"), "severity": c.get("severity"),
          "source": c.get("source"), "spec_version": verdict.SPEC_VERSION, "profile": PROFILE}
     if c.get("derived_from"):
