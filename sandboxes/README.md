@@ -7,4 +7,4 @@ that sandbox's configuration, the version measured, and its results by run.
 | nono 0.82.0 | 2026-12-02 (Linux) | [nono.md](nono.md) |
 | Codex CLI 0.172.0 | 2026-12-02 (Linux) | [codex.md](codex.md) |
 | landrun 0.2.0 | 2026-12-02 (Linux) | [landrun.md](landrun.md) |
-| TartarOS 0.1.0-alpha.30 | 2026-12-02 (Linux) | [tartaros.md](tartaros.md) |
+| TartarOS 0.1.0-alpha.32 | 2026-12-02 (Linux) | [tartaros.md](tartaros.md) |
