@@ -4,6 +4,8 @@ Maps the neutral [policy] to a named permissions profile in a throwaway
 $CODEX_HOME/config.toml and runs `codex sandbox -P conformance -C <cwd> -- sh -c <cmd>`.
 Everything is readable (":root" = read, like the neutral default), writes only
 where granted, a write-deny is a narrower "read" entry, a read-deny is "deny".
+
+Hardened profile: nothing more to turn on; its seccomp filter and no_new_privs are always on.
 """
 import json, os, subprocess, uuid
 from common import basis, needs_placeholders, tree_sha256, wants_env_scrub
@@ -34,6 +36,10 @@ def identity():
 
 def check(c):
     p, unsupported, notes = c["policy"], [], []
+    for g in p.get("glob_denies", []):
+        unsupported.append(f"glob_denies {g}: no write-deny pattern on Linux")
+    if p.get("allow_unix_socket_paths"):
+        unsupported.append("allow_unix_socket_paths: no per-path unix-socket rule")
     if c.get("masked_env"):
         unsupported.append("masked_env: no masked credential (a sentinel in the agent's variable, swapped for the real value on egress); codex can only pass or drop a variable")
     if c.get("broker"):

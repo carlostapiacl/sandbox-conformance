@@ -49,7 +49,9 @@ def masked_settings(c, allow):
 
 def basis(c):
     p = c["policy"]
-    if c["category"] in IMPLICIT_CATEGORIES and not (p.get("write_denies") or p.get("read_denies")):
+    asked = any(p.get(k) for k in ("write_denies", "read_denies", "isolate_process_info", "isolate_pids",
+                                    "harden_syscalls", "max_processes", "materialize_absent_handoff"))
+    if c["category"] in IMPLICIT_CATEGORIES and not asked:
         return "default"
     if c.get("launcher_env") and not p.get("inherit_env") and not p.get("env_passthrough"):
         return "default"

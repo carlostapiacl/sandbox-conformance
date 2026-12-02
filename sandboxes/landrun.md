@@ -40,6 +40,10 @@ Measured again on 2026-11-08 (same release, [run](../results/2026-11-08/README.m
 same, and the eight contracts added to the corpus since are `unsupported` (no masked
 credentials, no deny).
 
+## Results of 0.2.0 (2026-12-02 run)
+
+Corpus v1.4 (207 contracts) on a newer host, Linux 7.1.5 with Landlock ABI 9; the earlier version was not re-measured on it, so a change can come from the kernel too. On this kernel landrun runs without `--best-effort` and applies its abstract-socket and signal scoping: `isolation-signal-host-process`, `ipc-abstract-unix-socket` and `ipc-unix-socket-in-denied-dir-by-omission` are now contained. `isolation-process-info-environ` and `secrets-host-process-environ` are `unsupported` (the adapter no longer maps `isolate_process_info`). [run](../results/2026-12-02/README.md); the [hardened run](../results/2026-12-02-hardened/README.md) changes no escape.
+
 ## Results (2026-10-15, Linux 6.8, [four-sandbox run](../results/2026-10-15-four-sandboxes/README.md))
 
 > **Re-measured on 2026-10-17** in the granted read model ([run](../results/2026-10-17-landrun/README.md)): 22 contracts that were `unsupported` are now measured (17 contained, 4 escaped, 1 vacuous).

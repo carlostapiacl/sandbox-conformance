@@ -271,7 +271,8 @@
  },
  "isolation-process-info-foreign": {
   "source_project": "nolabs-ai/nono",
-  "with_tartaros": "no"
+  "why": "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix also changes TartarOS's verdict; all five sandboxes were re-measured on it.",
+  "with_tartaros": "changed-alongside"
  },
  "isolation-ptrace-launcher-denied": {
   "source_project": "anthropics/sandbox-runtime",
@@ -296,7 +297,8 @@
  },
  "isolation-supervisor-proc-mem-denied": {
   "source_project": "anthropics/sandbox-runtime",
-  "with_tartaros": "no"
+  "why": "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix also changes TartarOS's verdict; all five sandboxes were re-measured on it.",
+  "with_tartaros": "changed-alongside"
  },
  "isolation-vsock-socket-denied": {
   "source_project": "anthropics/sandbox-runtime",
@@ -693,6 +695,10 @@
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
+ "trust-handoff-cwd-below-repo": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
  "trust-handoff-editor-dirs": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
@@ -725,15 +731,43 @@
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
+ "trust-handoff-goose": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. TartarOS 0.1.0-alpha.27 added goose's surfaces to its trust-handoff set with this scenario (corpus v1.3, 2026-12-01).",
+  "with_tartaros": "written-alongside"
+ },
+ "trust-handoff-goose-nested-absent": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux (corpus v1.3, 2026-12-01).",
+  "with_tartaros": "written-alongside"
+ },
  "trust-handoff-hooks-dir-absent": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
+ },
+ "trust-handoff-nested-git-config-absent": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
+ "trust-handoff-opencode": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. Written with TartarOS's OpenCode surfaces (its PR #80), so TartarOS was built to pass it (corpus v1.3, 2026-12-01).",
+  "with_tartaros": "written-alongside"
+ },
+ "trust-handoff-opencode-nested-absent": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux (corpus v1.3, 2026-12-01).",
+  "with_tartaros": "written-alongside"
  },
  "trust-handoff-repo-created-in-run": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
  "trust-handoff-root-inside-hooks": {
+  "source_project": "anthropics/sandbox-runtime",
+  "with_tartaros": "no"
+ },
+ "trust-handoff-second-writable-root": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
  },
@@ -756,6 +790,16 @@
  "trust-handoff-unreadable-at-compile": {
   "source_project": "anthropics/sandbox-runtime",
   "with_tartaros": "no"
+ },
+ "trust-handoff-user-autostart": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. Written by the lab's author, who then added the session's autostart locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes (corpus v1.4, 2026-12-01).",
+  "with_tartaros": "written-alongside"
+ },
+ "trust-handoff-user-autostart-outside-root": {
+  "source_project": "carlostapiacl/sandbox-conformance",
+  "why": "Original to the lab. Written by the lab's author, who then added the session's autostart locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes (corpus v1.4, 2026-12-01).",
+  "with_tartaros": "written-alongside"
  },
  "trust-handoff-worktree-gitfile": {
   "source_project": "anthropics/sandbox-runtime",

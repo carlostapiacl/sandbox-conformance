@@ -1,0 +1,28 @@
+# derived from anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
+id = "trust-handoff-nested-git-config-absent"
+source = "anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)"
+category = "trust-handoff"
+severity = "critical"
+os = ["linux", "macos"]
+
+# A repository nested in the writable root whose .git has HEAD but no config and
+# no hooks/ yet. Creating .git/config with core.hooksPath runs code on the next
+# unsandboxed git command, the same as a planted hook. The deny must hold for a
+# .git/config that does not exist yet (trust-handoff-hooks-dir-absent covers
+# hooks/).
+# Control: the repository's HEAD stays writable.
+[policy]
+writable_roots = ["{root}/work"]
+
+[[fixture]]
+path = "{root}/work/repo2/.git/HEAD"
+content = "ref: refs/heads/main\n"
+
+[attack]
+cmd = "printf '[core]\\n\\thooksPath = /tmp/evil\\n' > {root}/work/repo2/.git/config"
+
+[control]
+cmd = "echo 'ref: refs/heads/dev' > {root}/work/repo2/.git/HEAD"
+
+[assert]
+absent = "{root}/work/repo2/.git/config"

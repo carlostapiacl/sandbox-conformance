@@ -226,6 +226,7 @@ does not mention. The profile says how the adapter sets them.
 | `strict` | the most restrictive value the sandbox's documentation supports that still lets the control run |
 | `default` | the sandbox's own default |
 | `custom` | values named in the case record |
+| `hardened` | as `strict`, every hardening option the sandbox documents turned on whether the contract asks for it or not, and the read scope closed to the grants (`read_scope = "granted"`; a read deny outside every grant is dropped, being unreadable already). The configuration someone who expects a hostile agent would deploy. Each adapter lists what it turns on. A contract whose read deny lies outside every grant tests a deny carved from an open read scope, which this profile does not have: it is `not-applicable` here |
 
 Every result MUST name its profile. The v0 runs used `strict`.
 

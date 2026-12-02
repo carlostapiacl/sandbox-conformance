@@ -31,7 +31,9 @@ unchanged = "{root}/home/.netrc"
 `{root}` is a fresh directory per case. Unknown fields are rejected, so a typo fails
 loudly instead of passing as a weaker policy.
 
-Every contract comes from another project's public test suite and names it in `source`.
+A contract comes from another project's public test suite or issue tracker and names it in
+`source`; a guarantee no project tests is written as an original contract of the lab, with
+`carlostapiacl/sandbox-conformance` as its source.
 The contract states the guarantee in its own words. The
 [catalog](../contracts/index.md) lists the current ones and the
 [format reference](../reference/format.md) every field.

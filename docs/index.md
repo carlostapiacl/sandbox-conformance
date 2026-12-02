@@ -7,8 +7,9 @@ git hook. This lab turns each of those claims into a **contract** anyone can run
 against each sandbox through the same procedure, and publishes the result with the
 evidence of every case.
 
-**Corpus v1.2**: 198 contracts, re-expressed from the public test suites of
-sandbox-runtime, nono, Codex, Deno, bubblewrap and OpenHands, each crediting its source.
+**Corpus v1.4**: 207 contracts, re-expressed from the public test suites of
+sandbox-runtime, nono, Codex, Deno, bubblewrap and OpenHands, each crediting its source; 6 are
+original to the lab, where no project tests the guarantee, and say so.
 Measured so far: sandbox-runtime, nono, Codex CLI, landrun and TartarOS, on Linux.
 
 ## Where to start

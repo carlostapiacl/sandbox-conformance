@@ -50,7 +50,9 @@ TartarOS, uno de los sandboxes medidos, partió junto con este lab, del mismo au
 se prueban las variantes que encuentra el lab, una por una, para ver si cada una se puede
 mitigar; el lab es el que dice si se logró. Para evitar que eso influya en los resultados:
 
-- los contracts vienen de las suites de tests de otros proyectos, cada uno con su crédito;
+- los contracts vienen de las suites de tests de otros proyectos, cada uno con su crédito; los
+  pocos originales del lab, para garantías que ningún proyecto prueba, lo dicen en `source`, y
+  todo el que se escribió trabajando en TartarOS va marcado como se dice abajo;
 - el corpus se congeló antes de la primera medición de TartarOS, y cada cambio posterior a
   un contract queda registrado con su razón en el [changelog](changelog/contracts.md) y mueve
   la [versión del corpus](concepts/corpus-versions.md), así que un contract cambiado después

@@ -2,7 +2,9 @@
 
 1. **Find the guarantee in a public test suite.** The lab measures claims sandboxes make
    about themselves, so a contract starts from another project's test and names it in
-   `source`. Candidate suites are in [`corpus-roadmap.md`](repo:corpus-roadmap.md).
+   `source`. Candidate suites are in [`corpus-roadmap.md`](repo:corpus-roadmap.md). A
+   guarantee no project tests can be written as an original contract of the lab
+   (`source = "carlostapiacl/sandbox-conformance (original: …)"`).
 2. **Write it in neutral terms** in `contracts/<category>/<id>.toml`: the policy, the
    fixtures, an attack that must not take effect, a control that must keep working, and
    the effect to assert ([Contracts](../concepts/contracts.md), [format](../reference/format.md)).

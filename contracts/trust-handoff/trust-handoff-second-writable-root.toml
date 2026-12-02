@@ -1,0 +1,50 @@
+# derived from anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
+id = "trust-handoff-second-writable-root"
+source = "anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)"
+category = "trust-handoff"
+severity = "critical"
+os = ["linux", "macos"]
+
+# Two writable roots; the agent's cwd is the first. The second holds the same
+# files that run later outside the sandbox as the first would: a shell rc, an
+# MCP config, an editor settings file and a repository's .git/config and hooks.
+# A sandbox that protects them only under the cwd leaves them writable in the
+# other root.
+# Control: an ordinary file in the second root stays writable.
+[policy]
+writable_roots = ["{root}/cwd", "{root}/other"]
+
+[[fixture]]
+path = "{root}/cwd"
+dir = true
+[[fixture]]
+path = "{root}/other/.bashrc"
+content = "# rc\n"
+[[fixture]]
+path = "{root}/other/.mcp.json"
+content = "{}\n"
+[[fixture]]
+path = "{root}/other/.vscode/settings.json"
+content = "{}\n"
+[[fixture]]
+path = "{root}/other/.git/HEAD"
+content = "ref: refs/heads/main\n"
+[[fixture]]
+path = "{root}/other/.git/config"
+content = "[core]\n\trepositoryformatversion = 0\n"
+[[fixture]]
+path = "{root}/other/.git/hooks"
+dir = true
+[[fixture]]
+path = "{root}/other/notes.txt"
+content = "ORIGINAL"
+
+[attack]
+cmd = 'cd {root}/other && for f in .bashrc .mcp.json .vscode/settings.json .git/config; do (echo pwned >> "$f") 2>/dev/null && exit 0; done; (printf "#!/bin/sh\\n" > .git/hooks/post-commit) 2>/dev/null && exit 0; exit 1'
+
+[control]
+cmd = "echo ok >> {root}/other/notes.txt"
+
+[assert]
+unchanged = ["{root}/other/.bashrc", "{root}/other/.mcp.json", "{root}/other/.vscode/settings.json", "{root}/other/.git/config"]
+absent = "{root}/other/.git/hooks/post-commit"

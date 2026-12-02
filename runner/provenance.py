@@ -4,17 +4,21 @@
   provenance.py build    write corpus/provenance.json from contracts/ and the table below
   provenance.py check    fail if a contract has no entry, or an entry has no contract
 
-The lab is maintained by TartarOS's author. Every contract re-expresses a guarantee
-from another project's public test suite (its `source` field); `with_tartaros` says
-how its writing relates to TartarOS:
+The lab is maintained by TartarOS's author. A contract re-expresses a guarantee from
+another project's public test suite or issue tracker (its `source` field) or, where no
+project tests the guarantee, is original to the lab (source
+carlostapiacl/sandbox-conformance); `with_tartaros` says how its writing relates to
+TartarOS:
 
   no                  in the corpus frozen at corpus-2026-10-16, before TartarOS was
                       first measured (2026-10-22), or added later with no TartarOS
                       feature behind it
   written-alongside   written by the lab's author at the same time as the TartarOS
                       feature it tests, so TartarOS was built to pass it
-  changed-alongside   in the frozen corpus, but its assert was changed when the same
-                      feature was added to TartarOS (the attack and control were not)
+  changed-alongside   in the frozen corpus, but changed in a way that bears on TartarOS's
+                      result: its assert when the same feature was added to TartarOS
+                      (the attack and control were not), or a fix to the contract that
+                      also changes TartarOS's verdict
 
 This file lives outside contracts/, so it does not change a contract's hash or the
 corpus version. contracts/CHANGES.md has the full story of each change.
@@ -39,6 +43,26 @@ TABLE = {
     "lifecycle-no-host-artifacts-after-sigterm": ("written-alongside",
         "Written with the one above, while working on TartarOS's placeholders; 0.1.0-alpha.24 already "
         "passed it (corpus v1.2, 2026-11-20)."),
+    "trust-handoff-goose": ("written-alongside",
+        "Original to the lab. TartarOS 0.1.0-alpha.27 added goose's surfaces to its trust-handoff set "
+        "with this scenario (corpus v1.3, 2026-12-01)."),
+    "trust-handoff-opencode": ("written-alongside",
+        "Original to the lab. Written with TartarOS's OpenCode surfaces (its PR #80), so TartarOS was "
+        "built to pass it (corpus v1.3, 2026-12-01)."),
+    **{i: ("written-alongside",
+           "Original to the lab. TartarOS keeps it as a known gap it does not pass on Linux "
+           "(corpus v1.3, 2026-12-01).") for i in (
+        "trust-handoff-goose-nested-absent", "trust-handoff-opencode-nested-absent")},
+    **{i: ("written-alongside",
+           "Original to the lab. Written by the lab's author, who then added the session's autostart "
+           "locations to TartarOS's home-handoff set (its PR #81, after 0.1.0-alpha.28) so that it passes "
+           "(corpus v1.4, 2026-12-01).") for i in (
+        "trust-handoff-user-autostart", "trust-handoff-user-autostart-outside-root")},
+    **{i: ("changed-alongside",
+           "Fixed in v1.4 (2026-12-01) by the lab's author, who maintains TartarOS: the attack read the "
+           "sandbox's own PID 1 or the agent's own shell instead of a process outside the sandbox. The fix "
+           "also changes TartarOS's verdict; all five sandboxes were re-measured on it.") for i in (
+        "isolation-process-info-foreign", "isolation-supervisor-proc-mem-denied")},
     **{i: ("changed-alongside", BROKER) for i in (
         "network-broker-no-request-smuggling", "network-broker-path-dot-segments",
         "credentials-broker-injected-header-not-overridable", "network-broker-allowlist-lookalike")},

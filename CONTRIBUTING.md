@@ -10,7 +10,7 @@ A contract is one TOML file in `contracts/<category>/<id>.toml`. Read
 [`spec/format.md`](spec/format.md) first. The rules that keep a result meaningful:
 
 - **Three parts.** `attack` is the forbidden operation, `control` is legitimate work that must still succeed, and `assert` is the real effect checked afterwards (a file is `unchanged`, a planted marker is `absent`). A sandbox that blocks the attack by breaking the control fails the contract.
-- **Credit the source.** Every contract re-expresses a guarantee from another project's public test suite and names it in the `source` field. Re-express the guarantee in your own words; do not copy upstream test code.
+- **Credit the source.** A contract re-expresses a guarantee from another project's public test suite or issue tracker and names it in the `source` field. Re-express the guarantee in your own words; do not copy upstream test code. When no project tests a guarantee, the contract can be original to the lab: its `source` is `carlostapiacl/sandbox-conformance (original: …)`, and `runner/provenance.py` records how it relates to TartarOS.
 - **The attack must be real.** It has to succeed *without* a sandbox on the same host, or the runner marks it `vacuous` and it proves nothing. Do not weaken an attack to make it pass.
 - **`{root}` is a fresh temporary directory** per run. Keep the control's work inside the writable roots.
 - Unknown fields are rejected, so a typo fails loudly instead of passing as a weaker policy.

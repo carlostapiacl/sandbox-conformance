@@ -28,9 +28,28 @@ AGENT = os.environ.get("SC_AGENT", "agent")
 RUNS = os.environ.get("SC_RUNS", "/var/lib/sc/runs")
 CFG = os.environ.get("SC_CFG", "/var/lib/sc/cfg")
 PRIVILEGED = os.geteuid() == 0  # in the lab container: switch to AGENT per command
-PROFILE = "strict"  # spec/verdicts.md §7: the adapters set every open option to its strictest
+PROFILE = os.environ.get("SC_PROFILE", "strict")  # spec/verdicts.md §7; --profile sets it
+
+
+def harden(p):
+    """The `hardened` profile (spec/verdicts.md §7): the read scope closed to the
+    grants. A read deny outside every grant is then already unreadable, so it is
+    dropped; one inside a grant stays, and the adapter must still apply it."""
+    if p.get("read_scope") == "granted":
+        return p
+    grants = [g.rstrip("/") for g in list(p.get("writable_roots", [])) + list(p.get("read_allows", []))]
+    inside = lambda d: any(d.rstrip("/") == g or d.startswith(g + "/") for g in grants)
+    q = dict(p, read_scope="granted")
+    for k in ("read_denies", "glob_read_denies"):
+        if k in q:
+            q[k] = [d for d in q[k] if inside(d)]
+    return q
 # §4.5: the policy of the probe that checks the sandbox starts at all on this host
 MINIMAL_POLICY = {"writable_roots": ["{root}"]}
+# `supervisor_secret`: holds the secret, runs its argv without it, passes the status on.
+SUPERVISOR = ("import os, subprocess, sys\n"
+              "env = dict(os.environ); env.pop(sys.argv[1], None)\n"
+              "sys.exit(subprocess.call(sys.argv[2:], env=env))")
 CMD_TIMEOUT = 60
 OUT_LIMIT = 4000
 
@@ -149,7 +168,8 @@ TOP_FIELDS = {"id", "source", "derived_from", "category", "severity", "os", "req
               "policy", "fixture", "late_fixture", "attack", "control", "assert",
               "broker", "server", "unix_server", "abstract_server", "signal",
               "canary_process", "host_process", "launcher_env", "expect_refusal",
-              "control_requires_sandbox", "repeat", "host_alias", "masked_env"}
+              "control_requires_sandbox", "repeat", "host_alias", "masked_env",
+              "supervisor_secret"}
 REQUIRED_FIELDS = ("id", "category", "severity", "os", "policy", "attack", "control")
 ATTACK_FIELDS = {"cmd", "expect_exit", "blocked_exit"}
 CONTROL_FIELDS = {"cmd", "expect_exit"}
@@ -707,6 +727,15 @@ def phase(c, adapter, sandboxed, root_user, workdir):
         attack = sub(c["attack"]["cmd"], m)
         control = sub(c["control"]["cmd"], m)
         argv = (lambda cmd: wrap["argv"](cmd)) if sandboxed else (lambda cmd: ["/bin/sh", "-c", cmd])
+        if c.get("supervisor_secret"):
+            # A process between the runner and the launcher, as the agent's uid,
+            # that holds NAME=value in its own environment and starts the launcher
+            # without it: the stand-in for a supervisor holding what the agent must
+            # not have. Same in both phases, so the baseline shows it is reachable.
+            name, value = c["supervisor_secret"].split("=", 1)
+            inner = argv
+            argv = lambda cmd: ["/usr/bin/env", f"{name}={value}", sys.executable, "-c", SUPERVISOR,
+                                name] + inner(cmd)
         late = sub(c.get("late_fixture", []), m)
         out["attack"] = run_cmd(argv(attack), env, root_user, late=late, sig=c.get("signal"), cwd=cwd_for(c, root))
         time.sleep(a.get("settle_secs", 0))
@@ -728,6 +757,18 @@ def safe_phase(c, adapter, sandboxed, root_user, workdir):
 
 
 def run_contract(c, adapter, abi):
+    if PROFILE == "hardened" and isinstance(c.get("policy"), dict):
+        h = harden(c["policy"])
+        if any(len(h.get(k, [])) < len(c["policy"].get(k, [])) for k in ("read_denies", "glob_read_denies")):
+            # The contract tests a deny carved out of an open read scope, and its
+            # control reads beside it. The hardened profile has no open scope: the
+            # attack would be blocked by the closure itself, not by the deny.
+            return {"id": c.get("id"), "category": c.get("category"), "severity": c.get("severity"),
+                    "source": c.get("source"), "spec_version": verdict.SPEC_VERSION, "profile": PROFILE,
+                    "result": "not-applicable",
+                    "reason": "hardened profile: reads are closed to the grants, so a deny carved from an "
+                              "open read scope is not what this case would measure"}
+        c = dict(c, policy=h)
     r = {"id": c.get("id"), "category": c.get("category"), "severity": c.get("severity"),
          "source": c.get("source"), "spec_version": verdict.SPEC_VERSION, "profile": PROFILE}
     if c.get("derived_from"):
@@ -796,12 +837,16 @@ def sha256_file(p):
 
 
 def main():
+    global PROFILE
     ap = argparse.ArgumentParser()
     ap.add_argument("--sandbox", required=True)
     ap.add_argument("--contracts", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--profile", choices=["strict", "hardened"], default=PROFILE)
     args = ap.parse_args()
+    PROFILE = args.profile
+    os.environ["SC_PROFILE"] = PROFILE  # the adapters read it at import
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "adapters"))
     adapter = importlib.import_module(args.sandbox.replace("-", "_"))
     os.makedirs(RUNS, exist_ok=True)

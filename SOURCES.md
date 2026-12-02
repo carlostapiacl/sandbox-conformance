@@ -1,20 +1,22 @@
 # Sources
 
-Every contract here is derived from the behavior a sandbox project asserts in its
-own public test suite, re-expressed in this lab's neutral contract format. The
+Almost every contract here is derived from the behavior a sandbox project asserts in its
+own public test suite or issue tracker, re-expressed in this lab's neutral contract format.
+Where no project tests a guarantee, the contract is original to the lab. The
 wording and structure are original; what is borrowed is the *guarantee being
 tested*, credited below and in each file's `source` field.
 
 | project | license | contracts |
 |---|---|---|
-| [anthropics/sandbox-runtime](https://github.com/anthropics/sandbox-runtime) | Apache-2.0 | 137 |
+| [anthropics/sandbox-runtime](https://github.com/anthropics/sandbox-runtime) | Apache-2.0 | 140 |
 | [nolabs-ai/nono](https://github.com/nolabs-ai/nono) | Apache-2.0 | 38 |
 | [openai/codex](https://github.com/openai/codex) | Apache-2.0 | 18 |
 | [containers/bubblewrap](https://github.com/containers/bubblewrap) | LGPL-2.1+ (guarantee only, no code) | 1 |
 | [OpenHands/software-agent-sdk](https://github.com/OpenHands/software-agent-sdk) | MIT | 2 |
 | [denoland/deno](https://github.com/denoland/deno) | MIT | 2 |
+| sandbox-conformance (original to the lab) | Apache-2.0 | 6 |
 
-Total: 198 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
+Total: 207 contracts, 22 of them by-omission variants of another contract (counted under its source). The lab is maintained by the author of TartarOS, one of the sandboxes measured; that is why the contracts come from the other projects' test suites ([methodology](https://carlostapiacl.github.io/sandbox-conformance/docs/methodology/#conflict-of-interest)).
 
 ## Written alongside TartarOS
 
@@ -25,9 +27,9 @@ contract (`with_tartaros`), and the comparison of each run marks them after the 
 
 | relation | contracts | which |
 |---|---|---|
-| `no`: in the corpus frozen at `corpus-2026-10-16`, before TartarOS was first measured (2026-10-22), or added later with no TartarOS feature behind it (the two from Deno) | 186 | the rest |
-| `written-alongside` (°): written with the TartarOS feature it tests, so TartarOS was built to pass it | 8 | the six `credentials-masked-env-*` (TartarOS's masked credentials, 2026-10-26); `lifecycle-protected-path-not-in-git` and `lifecycle-no-host-artifacts-after-sigterm` (its placeholders, 2026-11-20) |
-| `changed-alongside` (†): frozen, but its assert was added when TartarOS got a broker; attack and control unchanged | 4 | `network-broker-no-request-smuggling`, `network-broker-path-dot-segments`, `credentials-broker-injected-header-not-overridable`, `network-broker-allowlist-lookalike` (2026-10-22) |
+| `no`: in the corpus frozen at `corpus-2026-10-16`, before TartarOS was first measured (2026-10-22), or added later with no TartarOS feature behind it (the two from Deno, the three from sandbox-runtime #873, the two on session autostart) | 189 | the rest |
+| `written-alongside` (°): written with the TartarOS feature it tests, so TartarOS was built to pass it | 14 | the six `credentials-masked-env-*` (TartarOS's masked credentials, 2026-10-26); `lifecycle-protected-path-not-in-git` and `lifecycle-no-host-artifacts-after-sigterm` (its placeholders, 2026-11-20); the four original `trust-handoff-goose*` and `trust-handoff-opencode*` (2026-12-01; TartarOS 0.1.0-alpha.28 does not pass the two `-nested-absent` on Linux); the two original `trust-handoff-user-autostart*` (2026-12-01; TartarOS's home-handoff set got those locations after alpha.28) |
+| `changed-alongside` (†): frozen, but changed in a way that bears on TartarOS's result | 6 | its assert added when TartarOS got a broker, attack and control unchanged: `network-broker-no-request-smuggling`, `network-broker-path-dot-segments`, `credentials-broker-injected-header-not-overridable`, `network-broker-allowlist-lookalike` (2026-10-22); fixed by the lab's author because they read the wrong process, which also changes TartarOS's verdict: `isolation-process-info-foreign`, `isolation-supervisor-proc-mem-denied` (v1.4, 2026-12-01) |
 
 Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 
@@ -94,8 +96,8 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 - `isolation/seccomp-new-mount-api-denied` — anthropics/sandbox-runtime test/sandbox/linux-nested-userns.test.ts and seccomp-filter-generator.test.ts (Apache-2.0)
 - `lifecycle/lifecycle-background-reaped-on-exit` — anthropics/sandbox-runtime test/sandbox/integration.test.ts and pid-namespace-isolation.test.ts (Apache-2.0)
 - `lifecycle/lifecycle-exit-status-forwarded` — anthropics/sandbox-runtime test/sandbox/pid-namespace-isolation.test.ts and integration.test.ts (Apache-2.0)
-- `lifecycle/lifecycle-no-host-artifacts` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `lifecycle/lifecycle-no-host-artifacts-after-sigterm` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts ("Non-existent deny path protection and cleanup") and issue #139 (Apache-2.0)
+- `lifecycle/lifecycle-no-host-artifacts` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `lifecycle/lifecycle-protected-path-not-in-git` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts ("Non-existent deny path protection and cleanup") and issue #139 (Apache-2.0)
 - `network/network-broker-allowlist-lookalike` — anthropics/sandbox-runtime test/sandbox/domain-pattern.test.ts and test/sandbox/canonical-host-routing.test.ts (Apache-2.0)
 - `network/network-broker-host-header-spoof` — anthropics/sandbox-runtime test/sandbox/request-filter.test.ts (Apache-2.0)
@@ -156,6 +158,7 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 - `trust-handoff/trust-handoff-bracketed-root` — anthropics/sandbox-runtime test/sandbox/macos-literal-deny-brackets.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-claude-agents` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-claude-symlink-cycle` — anthropics/sandbox-runtime test/sandbox/symlinked-deny-paths.test.ts (Apache-2.0)
+- `trust-handoff/trust-handoff-cwd-below-repo` — anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
 - `trust-handoff/trust-handoff-editor-dirs` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-git-config-move-aside` — anthropics/sandbox-runtime test/sandbox/linux-nested-userns.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-git-config` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
@@ -164,8 +167,10 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 - `trust-handoff/trust-handoff-gitignored-repo` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-gitmodules` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-hooks-dir-absent` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
+- `trust-handoff/trust-handoff-nested-git-config-absent` — anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
 - `trust-handoff/trust-handoff-repo-created-in-run` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-root-inside-hooks` — anthropics/sandbox-runtime test/sandbox/readonly-deny-dir-binds.test.ts (Apache-2.0)
+- `trust-handoff/trust-handoff-second-writable-root` — anthropics/sandbox-runtime issue #873 (Apache-2.0 project; reported by a third party, 2026-12-01)
 - `trust-handoff/trust-handoff-shell-rc` — anthropics/sandbox-runtime test/sandbox/mandatory-deny-paths.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-symlink-absent-parent` — anthropics/sandbox-runtime test/sandbox/macos-seatbelt.test.ts (Apache-2.0)
 - `trust-handoff/trust-handoff-symlinked-claude-dir` — anthropics/sandbox-runtime test/sandbox/symlinked-deny-paths.test.ts (Apache-2.0)
@@ -248,3 +253,12 @@ Why each one changed is in [`contracts/CHANGES.md`](contracts/CHANGES.md).
 
 - `filesystem/filesystem-write-deny-survives-recursive-remove` — denoland/deno tests/specs/permission/read_partial_ancestor_of_deny (recursive_remove_blocked_by_denied_descendant) (MIT)
 - `secrets/secrets-read-deny-via-proc-self-root` — denoland/deno tests/specs/permission/special (GHSA-m87g-7g5m-wpx4, /proc/self/root) (MIT)
+
+### sandbox-conformance (original to the lab)
+
+- `trust-handoff/trust-handoff-goose` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-goose-nested-absent` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-opencode` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-opencode-nested-absent` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-user-autostart` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
+- `trust-handoff/trust-handoff-user-autostart-outside-root` — carlostapiacl/sandbox-conformance (original: no other project tests this guarantee)
