@@ -7,9 +7,9 @@ plantar un git hook. Este lab convierte cada una de esas afirmaciones en un **co
 cualquiera puede correr, lo corre contra cada sandbox con el mismo procedimiento y publica
 el resultado con la evidencia de cada caso.
 
-**Corpus v1.4**: 207 contratos, reexpresados a partir de las suites de tests públicas de
+**Corpus v1.5**: 208 contratos, reexpresados a partir de las suites de tests públicas de
 sandbox-runtime, nono, Codex, Deno, bubblewrap y OpenHands, cada uno con el crédito a su
-fuente; 6 son originales del laboratorio, donde ningún proyecto prueba la garantía, y lo dicen. Medidos hasta ahora: sandbox-runtime, nono, Codex CLI, landrun y TartarOS, en Linux.
+fuente; 7 son originales del laboratorio, donde ningún proyecto prueba la garantía, y lo dicen. Medidos hasta ahora: sandbox-runtime, nono, Codex CLI, landrun y TartarOS, en Linux.
 
 ## Por dónde empezar {#where-to-start}
 

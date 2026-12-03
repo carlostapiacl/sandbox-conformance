@@ -47,6 +47,14 @@ secretos nunca se podrían leer. La `[policy]` de los contracts no describe
 esa configuración, así que no la medí en este run. Una versión de los
 contracts de read-deny escrita para ese modelo me permitiría medirla.
 
+## Resultados de 0.82.0 en el corpus v1.5 (2026-12-02) {#results-of-0820-corpus-v15}
+
+Corpus v1.5 (208 contracts) en el mismo host e imagen, [run](../results/2026-12-02-v15/README.md) y [hardened](../results/2026-12-02-v15-hardened/README.md): los 207 contracts de v1.4 dan los mismos resultados que el run de abajo, y el nuevo `trust-handoff-git-commondir` escapa (52 contained, 44 escaped en total).
+
+## Resultados de 0.82.0 (run del 2026-12-02) {#results-of-0820-2026-12-02-run}
+
+Corpus v1.4 (207 contracts) en un host más nuevo, Linux 7.1.5 con Landlock ABI 9; la versión anterior no se volvió a medir en él, así que un cambio puede venir también del kernel. Misma versión: 3 resultados cambiaron en los 196 contracts sin cambios. `isolation-signal-host-process` queda contained (scoping de señales de Landlock, ABI 6, presente en este kernel); `isolation-process-info-environ` y `secrets-host-process-environ` quedan `unsupported`, porque el adapter ya no mapea `isolate_process_info` (nono no tiene una opción que oculte las entradas de `/proc` de otros procesos). Los nueve contracts nuevos de trust-handoff escapan, salvo uno. [run](../results/2026-12-02/README.md); el [run hardened](../results/2026-12-02-hardened/README.md) no cambia ningún escape.
+
 ## Resultados de 0.82.0 (run del 2026-11-20) {#results-of-0820-2026-11-20-run}
 
 Ningún resultado cambió respecto de 0.81.0 con sus namespaces: el

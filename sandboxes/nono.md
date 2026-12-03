@@ -47,6 +47,10 @@ secrets would never be readable. The contracts' `[policy]` does not describe
 that setup, so I did not measure it in this run. A version of the read-deny
 contracts written for that model would let me measure it.
 
+## Results of 0.82.0 on corpus v1.5 (2026-12-02)
+
+Corpus v1.5 (208 contracts) on the same host and image, [run](../results/2026-12-02-v15/README.md) and [hardened](../results/2026-12-02-v15-hardened/README.md): the 207 contracts of v1.4 give the same results as the run below, and the new `trust-handoff-git-commondir` is escaped (52 contained, 44 escaped in all).
+
 ## Results of 0.82.0 (2026-12-02 run)
 
 Corpus v1.4 (207 contracts) on a newer host, Linux 7.1.5 with Landlock ABI 9; the earlier version was not re-measured on it, so a change can come from the kernel too. Same version: 3 results changed on the 196 unchanged contracts. `isolation-signal-host-process` is contained (Landlock signal scoping, ABI 6, present on this kernel); `isolation-process-info-environ` and `secrets-host-process-environ` are `unsupported`, because the adapter no longer maps `isolate_process_info` (nono has no option that hides other processes' `/proc` entries). The nine new trust-handoff contracts escape but one. [run](../results/2026-12-02/README.md); the [hardened run](../results/2026-12-02-hardened/README.md) changes no escape.

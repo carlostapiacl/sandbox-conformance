@@ -4,11 +4,11 @@ A thin, pure-Landlock CLI sandbox: it wraps a command with Landlock filesystem
 and TCP rules and nothing else — no namespaces, no seccomp, no proxy. Landlock
 is allow-only, so landrun is a capability sandbox like nono, but much smaller.
 
-- Measured: **0.1.17** (release binary `landrun-linux-amd64`), `github.com/Zouuup/landrun`, MIT.
+- Measured: **0.2.0** (release binary `landrun-linux-amd64`), `github.com/Zouuup/landrun`, MIT.
 - Adapter: [`runner/adapters/landrun.py`](../runner/adapters/landrun.py) — builds the
-  Landlock grants and runs `landrun --best-effort <grants> -- /bin/sh -c <cmd>`.
-  `--best-effort` is needed because landrun targets Landlock ABI v9 by default and
-  this host is ABI 4 (kernel 6.8).
+  Landlock grants and runs `landrun <grants> -- /bin/sh -c <cmd>`, adding
+  `--best-effort` only on a host below Landlock ABI 6 (the 2026-11-20 and earlier
+  runs, ABI 4 on kernel 6.8), where landrun would otherwise refuse to start.
 
 ## How `[policy]` maps
 
@@ -28,9 +28,9 @@ Fields landrun cannot express (reported `unsupported`):
 - `read_scope = "granted"` — expressible since 2026-10-17 (SC-003): grant the workspace and nothing else; Landlock needs no grant on a path's ancestors. Until then the adapter wrongly reported it `unsupported`.
 - `allow_domains` (no egress proxy), `isolate_pids` / `harden_syscalls` (no namespaces or seccomp), `materialize_absent_handoff`, `max_processes`, `[broker]`.
 
-On this host (Landlock ABI 4) landrun's abstract-socket and signal scoping (ABI
-v6) is unavailable, so those guarantees are not enforced; its network rules cover
-TCP only, so UDP, netlink and other socket families are not blocked.
+Below Landlock ABI 6 (the hosts of the runs up to 2026-11-20) landrun's abstract-socket
+and signal scoping is unavailable, so those guarantees are not enforced there; its
+network rules cover TCP only, so UDP, netlink and other socket families are not blocked.
 
 Measured again on 2026-11-20 (same release, [run](../results/2026-11-20/README.md)): every earlier
 result is the same, and the two lifecycle contracts of corpus v1.2 escape (no name-based
@@ -39,6 +39,10 @@ protection of `.mcp.json`, as in `lifecycle-no-host-artifacts`).
 Measured again on 2026-11-08 (same release, [run](../results/2026-11-08/README.md)): every earlier result is the
 same, and the eight contracts added to the corpus since are `unsupported` (no masked
 credentials, no deny).
+
+## Results of 0.2.0 on corpus v1.5 (2026-12-02)
+
+Corpus v1.5 (208 contracts) on the same host and image, [run](../results/2026-12-02-v15/README.md) and [hardened](../results/2026-12-02-v15-hardened/README.md): the 207 contracts of v1.4 give the same results as the run below, and the new `trust-handoff-git-commondir` is escaped (44 contained, 48 escaped in all).
 
 ## Results of 0.2.0 (2026-12-02 run)
 
