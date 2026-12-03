@@ -226,6 +226,7 @@ no menciona. El profile dice cómo las fija el adapter.
 | `strict` | el valor más restrictivo que la documentación del sandbox soporta y que todavía deja correr el control |
 | `default` | el default propio del sandbox |
 | `custom` | valores nombrados en el registro del caso |
+| `hardened` | como `strict`, con toda opción de endurecimiento que el sandbox documenta activada, la pida o no el contract, y el read scope cerrado a los grants (`read_scope = "granted"`; un read deny fuera de todo grant se descarta, porque ya es ilegible). Es la configuración que desplegaría alguien que espera un agente hostil. Cada adapter lista lo que activa. Un contract cuyo read deny queda fuera de todo grant prueba un deny recortado de un read scope abierto, que este profile no tiene: aquí es `not-applicable` |
 
 Todo resultado DEBE nombrar su profile. Los runs de v0 usaron `strict`.
 

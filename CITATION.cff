@@ -8,7 +8,8 @@ authors:
 repository-code: "https://github.com/carlostapiacl/sandbox-conformance"
 url: "https://carlostapiacl.github.io/sandbox-conformance/"
 license: Apache-2.0
-date-released: 2026-10-22
+version: "corpus v1.5"
+date-released: 2026-12-02
 keywords:
   - ai-agents
   - sandbox

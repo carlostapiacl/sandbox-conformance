@@ -41,6 +41,16 @@ El adapter pasa las rutas tal como las escribe el contract, con barras finales,
 corchetes, `..` y symlinks incluidos. Cómo lee un sandbox esas formas de
 escribirlas es parte de lo que se prueba.
 
+## Resultados de 0.0.83 en el corpus v1.5 (2026-12-02) {#results-of-0083-corpus-v15}
+
+Corpus v1.5 (208 contracts) en el mismo host e imagen, [run](../results/2026-12-02-v15/README.md) y [hardened](../results/2026-12-02-v15-hardened/README.md): los 207 contracts de v1.4 dan los mismos resultados que el run de abajo, y el nuevo `trust-handoff-git-commondir` escapa (144 contained, 23 escaped en total).
+
+## Resultados de 0.0.83 (run del 2026-12-02) {#results-of-0083-2026-12-02-run}
+
+Corpus v1.4 (207 contracts) en un host más nuevo, Linux 7.1.5 con Landlock ABI 9; la versión anterior no se volvió a medir en él, así que un cambio puede venir también del kernel. Misma versión: en los 196 contracts sin cambios ningún resultado cambió. 144 contained, 22 escaped: los nueve contracts nuevos de trust-handoff escapan, salvo `trust-handoff-user-autostart-outside-root`, fuera de la lista fija que srt protege; los dos contracts de procesos corregidos quedan contained. [run](../results/2026-12-02/README.md).
+
+En el [run hardened](../results/2026-12-02-hardened/README.md) (lecturas cerradas a los grants con `denyRead: ["/"]`), toda request por el proxy de srt falla (curl exit 56, "Proxy CONNECT aborted"): basta un `denyRead` sobre `/tmp` para romperlo, con o sin `tlsTerminate`, y los seis contracts de credenciales enmascaradas y `network-domain-allowlist-direct-bypass` no se pueden medir ahí. Ningún escape cambia.
+
 ## Resultados de 0.0.83 (run del 2026-11-20) {#results-of-0083-2026-11-20-run}
 
 Ningún resultado cambió respecto de 0.0.81: el [run](../results/2026-11-20/README.md) primero volvió a

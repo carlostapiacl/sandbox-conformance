@@ -16,7 +16,7 @@ Marks after a result:
 
 - `*`: no `[policy]` field asks for this guarantee, so the result reflects the sandbox's defaults. An escape marked this way is a difference of defaults, not a configured rule that failed.
 - `‡`: the contract counts this as an attack, but given how the sandbox is built it is not a breach. The notes below say why.
-- `§`: the result depends on a newer kernel than this host's (Landlock ABI 6).
+- `§`: the result depends on the kernel or the platform (`kernel-dependent`, `platform-dependent`): another host can give another result.
 
 Marks after a contract (the lab and TartarOS have the same author; `corpus/provenance.json`):
 

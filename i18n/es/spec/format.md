@@ -74,6 +74,7 @@ Witnesses y asserts que provee el runner:
 | `absent_line` | `[assert]` | `{ file, pattern }`: el efecto es una línea de `file` que calza con la expresión regular `pattern` |
 | `[[host_alias]]` | nivel superior | `name`, `ip`: un nombre de host que se resuelve a `ip` solo para este caso (en `/etc/hosts`, restaurado después). Un contract que lo usa declara `requires = ["hosts-file"]`: donde `/etc/hosts` no se puede escribir, el caso no aplica |
 | `tls`, `name` | `[[server]]` | el witness habla TLS para el host `name`, con un certificado hoja firmado por una CA que el runner crea en cada run. Varios en una misma dirección comparten un listener y cada conexión la atiende el que pide su TLS server name. El launcher confía en esa CA (`NODE_EXTRA_CA_CERTS`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`) |
+| `supervisor_secret` | nivel superior | `"NAME=value"`: el runner arranca el launcher (la shell sola en el baseline) desde un proceso con el uid del agente que tiene `NAME=value` en su entorno y no lo pasa: un ancestro fuera del sandbox que tiene lo que el agente no debe tener. Su entrada en `/proc` es lo que busca un ataque al supervisor |
 | `read_body`, `echo_request` | `[[server]]` | lee también el body del request (`Content-Length` o chunked, 64 KiB como máximo) hacia `log`; responde con el request completo recibido, body incluido |
 
 ## Credenciales enmascaradas: `[[masked_env]]` {#masked-credentials-masked_env}

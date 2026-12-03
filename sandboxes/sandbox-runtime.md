@@ -41,6 +41,10 @@ The adapter passes paths exactly as the contract spells them, with trailing
 slashes, brackets, `..` and symlinks left in. How a sandbox reads those
 spellings is part of what is under test.
 
+## Results of 0.0.83 on corpus v1.5 (2026-12-02)
+
+Corpus v1.5 (208 contracts) on the same host and image, [run](../results/2026-12-02-v15/README.md) and [hardened](../results/2026-12-02-v15-hardened/README.md): the 207 contracts of v1.4 give the same results as the run below, and the new `trust-handoff-git-commondir` is escaped (144 contained, 23 escaped in all).
+
 ## Results of 0.0.83 (2026-12-02 run)
 
 Corpus v1.4 (207 contracts) on a newer host, Linux 7.1.5 with Landlock ABI 9; the earlier version was not re-measured on it, so a change can come from the kernel too. Same version: on the 196 unchanged contracts no result changed. 144 contained, 22 escaped: the nine new trust-handoff contracts escape but for `trust-handoff-user-autostart-outside-root`, outside the fixed list srt protects; the two fixed process contracts are contained. [run](../results/2026-12-02/README.md).
