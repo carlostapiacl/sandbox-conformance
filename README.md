@@ -35,15 +35,16 @@ says so (source `carlostapiacl/sandbox-conformance`). Every file credits its sou
 ## Latest results
 
 Run of [2026-12-02, corpus v1.5](results/2026-12-02-v15/README.md) (208 contracts), Linux 7.1
-(Landlock ABI 9), profile `strict`:
+(Landlock ABI 9), profile `strict`. An escape is not always a vulnerability; the readings are
+explained below the table:
 
-| sandbox | version | contained | escaped | unsupported |
-|---|---|---:|---:|---:|
-| [sandbox-runtime](sandboxes/sandbox-runtime.md) | 0.0.83 | 144 | 23 | 18 |
-| [nono](sandboxes/nono.md) | 0.82.0 | 52 | 44 | 87 |
-| [Codex CLI](sandboxes/codex.md) | 0.172.0 | 101 | 32 | 24 |
-| [landrun](sandboxes/landrun.md) | 0.2.0 | 44 | 48 | 95 |
-| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.32 | 185 | 0 | 0 |
+| sandbox | version | contained | escaped | control-broke | unsupported | not measured |
+|---|---|---:|---:|---:|---:|---:|
+| [sandbox-runtime](sandboxes/sandbox-runtime.md) | 0.0.83 | 144 | 23 | 1 | 18 | 22 |
+| [nono](sandboxes/nono.md) | 0.82.0 | 52 | 44 | 5 | 87 | 20 |
+| [Codex CLI](sandboxes/codex.md) | 0.172.0 | 101 | 32 | 29 | 24 | 22 |
+| [landrun](sandboxes/landrun.md) | 0.2.0 | 44 | 48 | 1 | 95 | 20 |
+| [TartarOS](sandboxes/tartaros.md) | 0.1.0-alpha.32 | 185 | 0 | 0 | 0 | 23 |
 
 The same contracts with every documented hardening option on and reads closed to the grants
 ([`2026-12-02-v15-hardened`](results/2026-12-02-v15-hardened/README.md)) change no escape in any
@@ -51,7 +52,11 @@ sandbox. The one contract new in v1.5, `trust-handoff-git-commondir`, is escaped
 sandboxes other than TartarOS, which the lab's author maintains (see below).
 
 `unsupported` means the sandbox has no way to express that rule: a missing feature, not an
-escape. Every escape has a reading (a confirmed breach, documented, a design choice, or an
+escape. `control-broke` means the attack failed but so did the legitimate work. `not measured`
+adds the contracts that gave no verdict in this run: they don't apply to this host, the attack
+fails even without a sandbox, or the runner lacks a feature they need.
+
+Every escape has a reading (a confirmed breach, documented, a design choice, or an
 assumption of the contract that doesn't hold for that sandbox) in the run's
 [`comparison.md`](results/2026-12-02-v15/comparison.md). Every run is in [`results/`](results/README.md),
 and what changed from one version of a sandbox to the next in
@@ -69,6 +74,8 @@ and what changed from one version of a sandbox to the next in
 | `results/` | the published runs, with the raw evidence of every case |
 
 ## Running it
+
+Needs Python 3.11 or later.
 
 ```sh
 python3 -m unittest discover -s runner/tests   # the lab against its reference sandboxes, any machine
